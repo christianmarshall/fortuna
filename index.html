@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortuna lottery</title>
+<meta name="claude:search" content="A bilingual Portuguese and English lottery party game. Friends join one room from a shared link or QR code and each plays on their own phone, or everyone shares one device. Each player marks 6 numbers from 1 to 30, a glass globe draws six balls, and play-money prizes show in Brazilian reais and euros. Every draw is sealed with SHA-256, mixed with each player's randomness, and audited on every device.">
+<meta name="description" content="Fortuna: loteria online para jogar com amigos pelo link. Online lottery game to play with friends from a link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#33040f;--wine:#560a20;--wine2:#7a1430;--rose:#f6cdd6;--txt:#fff3e8;--paper:#fff7ea;--paper2:#f4e2c6;--ink:#2b0912;--sun:#ffd23f;--sun2:#d99a00;--line:rgba(43,9,18,.2);--red:#ff6b6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--wine);color:var(--txt);font:16px/1.55 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.05}
+p{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.disp{font-family:Bungee,Impact,"Arial Black",sans-serif}
+
+header{background:var(--deep);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo jack lang";align-items:center;gap:8px 20px}
+.logo{grid-area:logo;display:flex;align-items:center;gap:10px;font-size:28px;color:var(--sun)}
+.logo svg{width:34px;height:34px;flex:none}
+.jack{grid-area:jack;justify-self:end;text-align:right;line-height:1.15}
+.jack span{font-size:13px;color:var(--rose);display:block}
+.jack b{font:400 clamp(18px,2.6vw,26px)/1.1 Bungee,Impact,sans-serif;color:var(--txt);white-space:nowrap}
+.jack small{font-size:14px;color:var(--rose);margin-left:6px;white-space:nowrap}
+.lang{grid-area:lang;display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.lang button{border:0;background:none;min-width:50px;min-height:40px;border-radius:999px;font-weight:600;color:var(--rose)}
+.lang button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+@media(max-width:600px){header .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo lang" "jack jack"}.jack{justify-self:stretch;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.jack span{width:100%}.jack small{margin:0}}
+
+.stage{background:radial-gradient(120% 90% at 22% 8%,var(--wine2),var(--wine) 62%);padding-block:clamp(20px,3vw,40px)}
+.stage>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+.machine{display:grid;gap:14px;justify-items:center;text-align:center}
+.globe{width:min(100%,300px);height:auto;display:block;overflow:visible}
+.ctrl{display:grid;gap:14px;justify-items:center;width:100%}
+@media(max-width:900px){.stage>.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px) and (min-width:601px){.machine{grid-template-columns:minmax(0,240px) minmax(0,1fr);align-items:center}.ctrl{justify-items:start;text-align:left}.actions{justify-content:flex-start}}
+@media(max-width:600px){.globe{width:min(100%,240px)}}
+
+.gb text{font:800 13px Rubik,sans-serif;fill:#2b0912}
+.gb{transition:opacity .35s}
+.gb.gone{opacity:0}
+.spin .gb{animation:jig .62s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes jig{0%{transform:translate(0,0)}35%{transform:translate(var(--x),var(--y))}70%{transform:translate(calc(var(--x) * -1),calc(var(--y) * .55))}100%{transform:translate(0,0)}}
+
+.tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.2vw,9px);width:min(100%,400px);padding:8px;border-radius:999px;background:var(--deep);box-shadow:inset 0 4px 12px rgba(0,0,0,.55)}
+.slot{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.06);display:grid}
+.ball{border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,var(--c) 30%,var(--c2));box-shadow:0 3px 0 rgba(0,0,0,.35);position:relative}
+.ball::after{content:"";position:absolute;left:18%;top:12%;width:26%;height:18%;border-radius:50%;background:rgba(255,255,255,.6)}
+.ball span{background:var(--paper);color:var(--ink);border-radius:50%;width:60%;aspect-ratio:1;display:grid;place-items:center;font:800 clamp(13px,3vw,19px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:translateY(-40px) scale(.3);opacity:0}}
+.mini{display:inline-flex;gap:4px;flex-wrap:wrap}
+.mini .ball{width:30px;height:30px;box-shadow:none}
+.mini .ball span{width:72%;font-size:12.5px}
+.mini .ball::after{display:none}
+
+.announce{font-size:clamp(19px,2.3vw,23px);font-weight:600;line-height:1.3;max-width:34ch;min-height:1.3em}
+.announce small{display:block;margin-top:6px;font-size:15px;font-weight:400;color:var(--rose)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;font-weight:600;line-height:1.2}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--txt)}
+.btn.p{background:var(--sun);color:var(--ink);font-weight:800;font-size:19px;padding:14px 34px;box-shadow:0 6px 0 var(--sun2)}
+.btn.p.sm{font-size:16px;padding:10px 22px;box-shadow:0 4px 0 var(--sun2)}
+.btn.p:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 var(--sun2)}
+.btn.g{background:rgba(255,255,255,.08);color:var(--txt);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.btn.s{background:var(--paper2);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seal{width:min(100%,400px);font-size:14px;color:var(--rose);background:rgba(0,0,0,.2);border-radius:14px;padding:10px 14px;text-align:left;line-height:1.45}
+.seal:empty{display:none}
+.seal b{color:var(--txt);font-weight:600;display:block}
+.seal code,.kv code{font:13px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--txt);display:block;margin-bottom:6px}
+.seal p{margin-top:4px}
+.seal .ok{color:var(--sun);font-weight:600}
+#copyBox textarea{width:min(100%,400px);font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--paper);color:var(--ink);border-radius:12px;border:0;padding:10px}
+
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.phead h1{font-size:clamp(32px,4.4vw,48px);color:var(--txt)}
+.phead p{color:var(--rose);margin-top:6px;max-width:46ch}
+.online{margin-bottom:18px}
+.ol{background:rgba(0,0,0,.22);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ol b{font-weight:600;font-size:18px}
+.ol p{color:var(--rose);font-size:15px}
+.ol.room{display:grid;gap:10px;justify-content:stretch}
+.ol-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ol-top .disp{font-size:22px;color:var(--sun);font-weight:400}
+.st{font-size:14px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--rose)}
+.st.ok{background:var(--sun);color:var(--ink);font-weight:600}
+.st.bad{background:var(--red);color:var(--ink);font-weight:600}
+.ol-link{display:flex;gap:8px;flex-wrap:wrap}
+.ol-link input{flex:1 1 220px;min-height:44px;font-size:16px;border-radius:10px;border:0;padding:8px 12px;background:var(--paper);color:var(--ink)}
+.ol-btns{display:flex;gap:8px;flex-wrap:wrap}
+.qr{background:#fff;border-radius:12px;padding:10px;justify-self:start;line-height:0}
+.qr svg{width:200px;height:200px;display:block}
+.warn{flex-basis:100%;color:var(--rose)}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.tickets .wait{color:var(--rose);font-size:18px}
+.ticket{background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 14px 14px;position:relative;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.ticket.mine{box-shadow:0 0 0 3px var(--sun),0 8px 0 rgba(0,0,0,.2)}
+.ticket.offline{opacity:.6}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58px;width:18px;height:18px;border-radius:50%;background:var(--wine)}
+.ticket::before{left:-9px}.ticket::after{right:-9px}
+.thead{display:flex;gap:6px;align-items:center;padding-bottom:10px;border-bottom:2px dashed var(--line);margin-bottom:12px;min-height:56px}
+.name{flex:1;border:0;border-bottom:2px solid transparent;background:transparent;font-weight:600;font-size:18px;padding:6px 4px;min-height:44px;color:var(--ink);border-radius:0}
+.name.ro{display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.name:focus{border-color:var(--wine2);outline:0}
+.name::placeholder{color:rgba(43,9,18,.5)}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--wine);color:var(--paper);white-space:nowrap}
+.tag:empty{display:none}
+.tag.off{background:#8f7a7f}
+.count{font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--paper2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.count.full{background:var(--sun)}
+.count.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.x{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--ink);flex:none}
+.x:hover{background:var(--paper2)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.n{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink);padding:0}
+.n:hover:not(:disabled){border-color:var(--wine2)}
+.n:disabled{cursor:default}
+.n.on{background:var(--wine);color:var(--paper);border-color:var(--wine)}
+.n.off{opacity:.42}
+.n.hit{background:var(--sun);color:var(--ink);border-color:var(--wine);box-shadow:inset 0 0 0 2px var(--wine);font-weight:800}
+.n.drawn{border:2px dashed var(--sun2);background:#fff4cc}
+.tfoot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tres{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--paper2);font-weight:600;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.tres.win{background:var(--sun)}
+.tres small{font-weight:400}
+
+.audit{background:var(--deep)}
+.audit h2,.score h2,.hist h2{font-size:clamp(26px,3.4vw,38px);color:var(--txt)}
+.audit .lead2{color:var(--rose);margin-top:8px;max-width:70ch}
+.checks{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px}
+.checks svg{flex:none;width:24px;height:24px}
+.checks li.bad{background:rgba(255,107,107,.18)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px;margin-bottom:14px}
+.kv b{font-weight:600;color:var(--rose);font-size:14px}
+.audit p.self{color:var(--rose);max-width:70ch;margin-bottom:12px}
+
+.score{background:var(--deep);border-top:1px solid rgba(255,255,255,.08)}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.leader{font-size:clamp(20px,2.6vw,28px);font-weight:600;line-height:1.25;margin-top:14px;max-width:44ch}
+.leader em{font-style:normal;color:var(--sun)}
+.paid{color:var(--rose);margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th{text-align:left;font-weight:500;font-size:14px;color:var(--rose);padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.18)}
+td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+td small{display:block;color:var(--rose);font-size:13px}
+td b{font-weight:600;white-space:nowrap}
+tr.top td:first-child{color:var(--sun);font-weight:600}
+.neg{color:var(--red)}
+
+.rules{background:var(--paper);color:var(--ink)}
+.rules h2{font-size:clamp(26px,3.4vw,38px);color:var(--wine)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 34px}
+.steps div{border-top:4px solid var(--wine);padding-top:12px}
+.steps h3{font:400 22px/1.1 Bungee,Impact,sans-serif;color:var(--wine);margin-bottom:6px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.rules h3.t{font:600 20px/1.2 Rubik,sans-serif;color:var(--ink)}
+.rules th{color:rgba(43,9,18,.7);border-bottom-color:var(--line)}
+.rules td{border-bottom-color:var(--line)}
+.rules td small{color:rgba(43,9,18,.65)}
+.rules tr.jp td{background:#fff0bf}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:22px}
+.rate label{font-weight:600}
+.rate input{width:9em;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.rate p{font-size:14px;color:rgba(43,9,18,.7);flex-basis:100%}
+.rate a{color:var(--wine)}
+
+.hist{background:var(--wine)}
+.hist ol{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.hist li{display:grid;grid-template-columns:7em minmax(0,auto) minmax(0,1fr);gap:8px 16px;align-items:center;background:rgba(0,0,0,.16);border-radius:12px;padding:10px 14px}
+.hist li b{font-weight:600}
+.hist li p{color:var(--rose);font-size:15px}
+@media(max-width:700px){.hist li{grid-template-columns:minmax(0,1fr)}}
+.empty{color:var(--rose);margin-top:14px}
+footer{background:var(--deep);color:var(--rose);font-size:14px}
+footer .wrap{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--txt)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(255,255,255,.14)}.rules .stack tr{border-bottom-color:var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--rose);font-size:14px}.rules .stack td::before{color:rgba(43,9,18,.65)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo disp">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="lg" cx="34%" cy="28%" r="75%"><stop offset=".3" stop-color="#ffd23f"/><stop offset="1" stop-color="#d99a00"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#lg)"/><circle cx="20" cy="20" r="10" fill="#fff7ea"/><text x="20" y="24.5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#2b0912">6</text><ellipse cx="13" cy="10" rx="5" ry="3" fill="#fff" opacity=".6"/></svg>
+      <span>Fortuna</span>
+    </div>
+    <div class="jack" aria-live="polite"><span data-i="jackpot">Prêmio principal</span><b id="jackBRL">R$ 1.000.000,00</b><small id="jackEUR"></small></div>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button id="lang-pt" type="button" aria-pressed="true" lang="pt-BR">PT</button>
+      <button id="lang-en" type="button" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band stage">
+  <div class="wrap">
+    <div class="machine">
+      <svg class="globe" id="globe" viewBox="0 0 300 340" role="img" aria-label="Globo de sorteio" data-ia="globe">
+        <defs>
+          <radialGradient id="glass" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></radialGradient>
+          <linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b47d0c"/></linearGradient>
+          <linearGradient id="brassV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45e"/><stop offset="1" stop-color="#a26f0b"/></linearGradient>
+          <radialGradient id="b0" cx="34%" cy="28%" r="75%"><stop offset=".3" stop-color="#ffd23f"/><stop offset="1" stop-color="#d99a00"/></radialGradient>
+          <radialGradient id="b1" cx="34%" cy="28%" r="75%"><stop offset=".3" stop-color="#ff9f1c"/><stop offset="1" stop-color="#c76a00"/></radialGradient>
+          <radialGradient id="b2" cx="34%" cy="28%" r="75%"><stop offset=".3" stop-color="#ff5a5f"/><stop offset="1" stop-color="#bf2a33"/></radialGradient>
+          <radialGradient id="b3" cx="34%" cy="28%" r="75%"><stop offset=".3" stop-color="#ff86bd"/><stop offset="1" stop-color="#cf4d8c"/></radialGradient>
+          <radialGradient id="b4" cx="34%" cy="28%" r="75%"><stop offset=".3" stop-color="#55c6ff"/><stop offset="1" stop-color="#1a86c7"/></radialGradient>
+          <clipPath id="inside"><circle cx="150" cy="145" r="124"/></clipPath>
+        </defs>
+        <ellipse cx="150" cy="330" rx="112" ry="9" fill="#000" opacity=".32"/>
+        <path d="M92 328 L114 288 H186 L208 328 Z" fill="url(#brassV)"/>
+        <path d="M150 288 H186 L208 328 H150 Z" fill="#000" opacity=".16"/>
+        <rect x="86" y="324" width="128" height="8" rx="3" fill="#8a5c08"/>
+        <rect x="135" y="266" width="30" height="26" rx="4" fill="url(#brass)"/>
+        <circle cx="150" cy="145" r="128" fill="#1d0209" opacity=".6"/>
+        <g clip-path="url(#inside)"><g id="gballs"></g></g>
+        <circle cx="150" cy="145" r="128" fill="url(#glass)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+        <path d="M58 92 A112 112 0 0 1 128 34" stroke="#fff" stroke-opacity=".6" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M74 110 A92 92 0 0 1 92 82" stroke="#fff" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M16 145 A134 22 0 0 0 284 145" stroke="url(#brass)" stroke-width="6" fill="none"/>
+        <circle cx="16" cy="145" r="10" fill="url(#brass)"/><circle cx="284" cy="145" r="10" fill="url(#brass)"/>
+        <circle cx="150" cy="17" r="7" fill="url(#brass)"/>
+      </svg>
+      <div class="ctrl">
+        <div class="tray" id="tray" aria-label="Bolas sorteadas"></div>
+        <p class="announce" id="announce" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn p" id="draw" type="button" data-i="draw">Sortear</button>
+          <button class="btn p" id="next" type="button" data-i="next" hidden>Próxima rodada</button>
+          <button class="btn p" id="skip" type="button" data-i="skip" hidden>Sortear sem eles</button>
+          <button class="btn g" id="qpall" type="button" data-i="qpAll">Surpresinha para todos</button>
+          <button class="btn g" id="copy" type="button" data-i="copy" hidden>Copiar resultado</button>
+          <button class="btn g" id="verify" type="button" data-i="verify" hidden aria-controls="audit" aria-expanded="false">Conferir sorteio</button>
+        </div>
+        <div id="copyBox" hidden><textarea id="copyTxt" rows="7" readonly aria-label="Resultado"></textarea></div>
+        <div class="seal" id="seal"></div>
+      </div>
+    </div>
+
+    <div class="players">
+      <div class="phead">
+        <div><h1 class="disp" id="roundTitle">Rodada 1</h1><p id="roundSub" data-i="sub">Cada jogador marca 6 números de 1 a 30. O globo sorteia 6 bolas.</p></div>
+        <button class="btn g" id="addP" type="button" data-i="addPlayer">Adicionar jogador</button>
+      </div>
+      <div class="online" id="online"></div>
+      <div class="tickets" id="tickets"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band audit" id="audit" hidden>
+  <div class="wrap">
+    <h2 class="disp" data-i="auditTitle">Conferência independente</h2>
+    <p class="lead2" data-i="auditLead"></p>
+    <ul class="checks" id="checks"></ul>
+    <div class="kv" id="kv"></div>
+    <p class="self" data-i="yourself"></p>
+    <button class="btn g" id="copyAudit" type="button" data-i="copyAudit">Copiar semente e impressão digital</button>
+  </div>
+</section>
+
+<section class="band score">
+  <div class="wrap">
+    <div class="shead">
+      <h2 class="disp" data-i="score">Placar</h2>
+      <button class="btn g" id="newGame" type="button" data-i="newGame">Nova partida</button>
+    </div>
+    <p class="leader" id="leader"></p>
+    <p class="paid" id="paid"></p>
+    <div id="scoreTable"></div>
+  </div>
+</section>
+
+<section class="band rules">
+  <div class="wrap">
+    <h2 class="disp" data-i="rules">Como jogar</h2>
+    <div class="steps">
+      <div><h3 data-i="r1h">Marque</h3><p id="r1"></p></div>
+      <div><h3 data-i="r2h">Sorteie</h3><p id="r2"></p></div>
+      <div><h3 data-i="r3h">Confira</h3><p id="r3"></p></div>
+    </div>
+    <h3 class="t" data-i="prizes">Prêmios e chances por bilhete</h3>
+    <div id="prizeTable"></div>
+    <div class="rate">
+      <label for="rate" data-i="rate">Câmbio: R$ por 1 €</label>
+      <input id="rate" type="number" min="0.5" max="50" step="0.0001" inputmode="decimal">
+      <p><span data-i="rateNote"></span> <a href="https://www.xe.com/currencyconverter/convert/?Amount=1&amp;From=EUR&amp;To=BRL">xe.com</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band hist">
+  <div class="wrap">
+    <h2 class="disp" data-i="history">Rodadas anteriores</h2>
+    <ol id="hist"></ol>
+    <p class="empty" id="histEmpty" data-i="noHistory">Nenhuma rodada ainda.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p data-i="disclaimer">Jogo só por diversão. Nenhum dinheiro real é apostado ou pago; todos os valores são fictícios.</p>
+    <p>Fortuna · 6/30</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/*LOGIC-START*/
+const N = 30, K = 6;                 // pick 6 different numbers from 1..30
+const TICKET = 500;                  // R$ 5,00 per ticket (all money in integer centavos)
+const BASE = 100000000;              // jackpot starts at R$ 1.000.000,00
+const ROLL = 25000000;               // grows R$ 250.000,00 each round nobody hits 6
+const PRIZE = {2: 500, 3: 3000, 4: 50000, 5: 2500000}; // fixed tiers; 6 hits = jackpot
+
+// SHA-256 (FIPS 180-4), synchronous so it also works where crypto.subtle is missing.
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+const SHA_K = [], SHA_H = [];
+(() => { let c = 0; for (let p = 2; c < 64; p++) { let prime = true; for (let d = 2; d * d <= p; d++) if (p % d === 0) { prime = false; break; } if (!prime) continue; if (c < 8) SHA_H.push((Math.sqrt(p) % 1) * 2 ** 32 >>> 0); SHA_K.push((Math.cbrt(p) % 1) * 2 ** 32 >>> 0); c++; } })();
+function sha256(str) {
+  const bytes = new TextEncoder().encode(str), l = bytes.length, n = ((l + 72) >> 6) << 6, m = new Uint8Array(n);
+  m.set(bytes); m[l] = 0x80;
+  const v = new DataView(m.buffer);
+  v.setUint32(n - 4, (l * 8) >>> 0); v.setUint32(n - 8, Math.floor(l / 0x20000000));
+  const H = SHA_H.slice(), w = new Uint32Array(64);
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = v.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; w[i] = w[i - 16] + (rotr(a, 7) ^ rotr(a, 18) ^ (a >>> 3)) + w[i - 7] + (rotr(c, 17) ^ rotr(c, 19) ^ (c >>> 10)); }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[i] + w[i];
+      const t2 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((x, i) => { H[i] = (H[i] + x) | 0; });
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+const cryptoOk = typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function';
+function randBytes(len) { const a = new Uint8Array(len); if (cryptoOk) crypto.getRandomValues(a); else for (let i = 0; i < len; i++) a[i] = Math.random() * 256 | 0; return a; }
+function randU32() { const b = randBytes(4); return ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0; }
+function randInt(n) { const lim = Math.floor(2 ** 32 / n) * n; let x; do x = randU32(); while (x >= lim); return x % n; } // no modulo bias
+function randHex(len) { return Array.from(randBytes(len), x => x.toString(16).padStart(2, '0')).join(''); }
+function quickPick() { const s = new Set(); while (s.size < K) s.add(randInt(N) + 1); return [...s].sort((a, b) => a - b); }
+function validPick(p) { return Array.isArray(p) && p.length === K && new Set(p).size === K && p.every(x => Number.isInteger(x) && x >= 1 && x <= N); }
+
+// The draw is fixed by the sealed seed: balls come from SHA-256(seed:counter), 32 bits at a time,
+// rejection-sampled for uniformity, repeats skipped (drawing without replacement).
+function deriveDraw(seed) {
+  const out = [], lim = Math.floor(2 ** 32 / N) * N;
+  for (let c = 0; out.length < K; c++) {
+    const h = sha256(seed + ':' + c);
+    for (let j = 0; j < 64 && out.length < K; j += 8) {
+      const x = parseInt(h.slice(j, j + 8), 16);
+      if (x >= lim) continue;
+      const ball = x % N + 1;
+      if (!out.includes(ball)) out.push(ball);
+    }
+  }
+  return out;
+}
+// Online rounds mix the host's sealed seed with one random number from every locked ticket,
+// so nobody (host included) can know the balls before every ticket is locked.
+function drawSeedOf(r) { return r.tickets.some(t => t.nonce) ? sha256(r.seed + '|' + r.tickets.map(t => t.nonce || '').join('|')) : r.seed; }
+function countHits(pick, draw) { return pick.filter(x => draw.includes(x)).length; }
+function settle(jackpot, tickets, draw) {
+  const hits = tickets.map(t => countHits(t.pick, draw));
+  const winners = hits.filter(h => h === K).length;
+  const share = winners ? Math.floor(jackpot / winners) : 0;
+  const prizes = hits.map(h => h === K ? share : (PRIZE[h] || 0));
+  const next = winners ? BASE + (jackpot - share * winners) : jackpot + ROLL; // leftover centavos stay in the pot
+  return {hits, prizes, next, rolled: !winners, winners};
+}
+function comb(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+function chance(h) { return comb(K, h) * comb(N - K, K - h) / comb(N, K); }
+function standings(players, history) {
+  const m = new Map();
+  players.forEach(p => m.set(p.id, {id: p.id, n: p.n, name: p.name, won: 0, spent: 0, here: true}));
+  history.forEach(r => r.tickets.forEach((t, i) => {
+    if (!m.has(t.id)) m.set(t.id, {id: t.id, n: t.n, name: t.name, won: 0, spent: 0, here: false});
+    const e = m.get(t.id); if (!e.here) e.name = t.name;
+    e.won += r.prizes[i]; e.spent += TICKET;
+  }));
+  return [...m.values()].map(e => ({...e, net: e.won - e.spent})).sort((a, b) => b.won - a.won || b.net - a.net);
+}
+// Independent audit: recomputes every rule with different code (bitmasks, its own prize table, full replay).
+// mine (online players only): {"<game id>:<round>": {id, nonce, pick, commit}} = what this device sent.
+const mask = a => a.reduce((m, x) => m | (1 << x), 0);
+const popc = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+function audit(history, jackpotNow, players, mine, gid) {
+  if (!history.length) return [];
+  const TABLE = [0, 0, 500, 3000, 50000, 2500000];
+  const inRange = a => a.every(x => Number.isInteger(x) && x >= 1 && x <= N);
+  const ok = {commit: true, sealed: true, reproduce: true, unique: true, tickets: true, hits: true, prizes: true, jackpot: true, totals: true};
+  let jp = BASE, myRounds = 0, myOk = true; const paid = {}, spent = {};
+  for (const r of history) {
+    if (sha256(r.seed) !== r.commit) ok.commit = false;
+    if (!(typeof r.commitAt === 'number' && r.commitAt <= r.lockAt)) ok.sealed = false;
+    const mixed = r.tickets.some(t => t.nonce) ? sha256(r.seed + '|' + r.tickets.map(t => t.nonce || '').join('|')) : r.seed;
+    if (deriveDraw(mixed).join() !== r.draw.join()) ok.reproduce = false;
+    if (!(r.draw.length === K && new Set(r.draw).size === K && inRange(r.draw))) ok.unique = false;
+    if (!r.tickets.every(t => t.pick.length === K && new Set(t.pick).size === K && inRange(t.pick))) ok.tickets = false;
+    if (new Set(r.tickets.map(t => t.id)).size !== r.tickets.length) ok.tickets = false;
+    const dm = mask(r.draw), hs = r.tickets.map(t => popc(mask(t.pick) & dm));
+    if (hs.join() !== r.hits.join()) ok.hits = false;
+    if (r.jackpotBefore !== jp) ok.jackpot = false;
+    const w = hs.filter(x => x === K).length, share = w ? Math.floor(jp / w) : 0;
+    hs.forEach((x, i) => {
+      const e = x === K ? share : TABLE[x];
+      if (r.prizes[i] !== e) ok.prizes = false;
+      const id = r.tickets[i].id; paid[id] = (paid[id] || 0) + e; spent[id] = (spent[id] || 0) + TICKET;
+    });
+    jp = w ? BASE + jp - share * w : jp + ROLL;
+    if (r.jackpotAfter !== jp) ok.jackpot = false;
+    const m = mine && mine[gid + ':' + r.round];
+    if (m) {
+      myRounds++;
+      const tk = r.tickets.find(t => t.id === m.id);
+      if (!tk || tk.nonce !== m.nonce || tk.pick.join() !== m.pick.slice().sort((a, b) => a - b).join() || r.commit !== m.commit) myOk = false;
+    }
+  }
+  if (jp !== jackpotNow) ok.jackpot = false;
+  ok.totals = standings(players, history).every(e => e.won === (paid[e.id] || 0) && e.spent === (spent[e.id] || 0) && e.net === e.won - e.spent);
+  if (myRounds) ok.mine = myOk;
+  return Object.entries(ok);
+}
+/*LOGIC-END*/
+
+const RATE = 6.0426;  // BRL per EUR, XE mid-market 21 Dec 2026
+const KEY = 'fortuna.v1', PKEY = 'fortuna.prefs', HKEY = 'fortuna.host.', GKEY = 'fortuna.guest.';
+const PEER_PREFIX = 'fortuna-lottery-6x30-', ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789', MAX_LOCAL = 6, MAX_ONLINE = 8;
+const COL = ['#ffd23f', '#ff9f1c', '#ff5a5f', '#ff86bd', '#55c6ff'], COL2 = ['#d99a00', '#c76a00', '#bf2a33', '#cf4d8c', '#1a86c7'];
+const NUMS = Array.from({length: N}, (_, i) => i + 1);
+const ICON_X = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffd23f"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#2b0912" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_BAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff6b6b"/><path d="M8 8l8 8M16 8l-8 8" stroke="#2b0912" stroke-width="2.6" stroke-linecap="round"/></svg>';
+
+const T = {
+  pt: {
+    jackpot: 'Prêmio principal', round: n => `Rodada ${n}`,
+    sub: 'Cada jogador marca 6 números de 1 a 30. O globo sorteia 6 bolas.',
+    subDone: 'Sorteio feito. Confira os bilhetes e siga para a próxima rodada.',
+    addPlayer: 'Adicionar jogador', name: 'Nome do jogador', player: n => `Jogador ${n}`, remove: 'Remover jogador',
+    qp: 'Surpresinha', clear: 'Limpar', pickHint: 'Escolha 6 números de 1 a 30',
+    draw: 'Sortear', qpAll: 'Surpresinha para todos', next: 'Próxima rodada', copy: 'Copiar resultado', copied: 'Copiado!',
+    verify: 'Conferir sorteio', hide: 'Fechar conferência',
+    ready: 'Tudo pronto. Toque em Sortear.', missing: s => `Falta completar 6 números: ${s}.`, drawing: 'Sorteando…',
+    hits: n => n === 1 ? '1 acerto' : `${n} acertos`, noPrize: 'sem prêmio',
+    won: (s, a) => `${s} ganhou ${a}.`,
+    jackWin: (s, a, c) => `${s} ${c > 1 ? 'acertaram' : 'acertou'} os 6 números e ${c > 1 ? 'levaram' : 'levou'} ${a}${c > 1 ? ' cada' : ''}!`,
+    nobody: 'Ninguém ganhou prêmio nesta rodada.', rolled: a => `O prêmio principal acumulou para ${a}.`,
+    roundTotal: a => `Total pago nesta rodada: ${a}.`,
+    sealed: 'Sorteio lacrado (SHA-256)', sealHelp: 'Esta impressão digital foi criada antes de os bilhetes serem travados. Depois do sorteio a semente é revelada para qualquer um conferir.',
+    sealHelpOnline: 'Criada antes de os bilhetes serem travados. O sorteio mistura a semente do anfitrião com um número aleatório de cada jogador: ninguém, nem o anfitrião, consegue prever as bolas.',
+    seed: 'Semente revelada', auditOk: (a, b) => `Conferência automática: ${a} de ${b} regras corretas`,
+    auditTitle: 'Conferência independente',
+    auditLead: 'Cada regra é recalculada neste aparelho por um segundo método, separado do código que pagou os prêmios, em todas as rodadas desta partida.',
+    checks: {
+      commit: 'A impressão digital de cada rodada confere com a semente revelada',
+      sealed: 'Cada sorteio foi lacrado antes de os bilhetes serem travados',
+      reproduce: 'As bolas saem iguais quando recalculadas a partir da semente',
+      unique: 'Sempre 6 bolas diferentes, todas entre 1 e 30',
+      tickets: 'Todo bilhete tem 6 números diferentes entre 1 e 30',
+      hits: 'Os acertos recontados por outro método batem',
+      prizes: 'Todos os prêmios seguem a tabela',
+      jackpot: 'O prêmio principal acumulou ou foi dividido corretamente',
+      totals: 'O placar fecha: ganhos − apostas = saldo',
+      mine: 'Meu bilhete e meu número aleatório entraram no sorteio sem alteração'
+    },
+    commitLbl: 'Impressão digital (antes)', seedLbl: 'Semente revelada', recompLbl: 'SHA-256 recalculado agora', drawLbl: 'Bolas',
+    yourself: 'Confira você mesmo: calcule o SHA-256 da semente em qualquer ferramenta e compare com a impressão digital mostrada antes do sorteio.',
+    copyAudit: 'Copiar semente e impressão digital',
+    score: 'Placar', colPlayer: 'Jogador', colWon: 'Ganhou', colSpent: 'Apostou', colNet: 'Saldo',
+    lead: (s, a) => `${s} lidera com ${a} em prêmios.`, tieLead: (s, a) => `${s} estão empatados com ${a} em prêmios cada.`,
+    noPlay: 'Nenhuma rodada ainda. O placar aparece depois do primeiro sorteio.', noWin: 'Ainda sem prêmios. Continue jogando!',
+    paid: a => `Prêmios pagos nesta partida: ${a}`, newGame: 'Nova partida', confirmNew: 'Toque de novo para zerar tudo',
+    rules: 'Como jogar', r1h: 'Marque', r2h: 'Sorteie', r3h: 'Confira',
+    r1: 'Cada jogador marca 6 números diferentes de 1 a 30, ou toca em Surpresinha para escolher ao acaso.',
+    r2: a => `O globo sorteia 6 bolas, todas diferentes. Cada bilhete custa ${a} por rodada.`,
+    r3: a => `Acerte 2 ou mais para ganhar. Quem acertar os 6 leva o prêmio principal, dividido igualmente se houver mais de um ganhador. Sem ganhador, ele acumula mais ${a}.`,
+    prizes: 'Prêmios e chances por bilhete', colHits: 'Acertos', colPrize: 'Prêmio', colEur: 'Em euros', colOdds: 'Chance',
+    oneIn: x => `1 em ${x}`,
+    rate: 'Câmbio: R$ por 1 €', rateNote: 'Cotação de referência em 21 dez 2026. Mude o valor se quiser outra cotação.',
+    history: 'Rodadas anteriores', noHistory: 'Nenhuma rodada ainda.',
+    disclaimer: 'Jogo só por diversão. Nenhum dinheiro real é apostado ou pago; todos os valores são fictícios.',
+    left: 'saiu', globe: 'Globo de sorteio', tray: 'Bolas sorteadas', result: 'Resultado', jackShort: 'prêmio principal', roundCol: 'Rodada',
+    online: 'Jogar online', onlineSub: 'Cada pessoa joga no próprio celular. Crie uma sala e mande o link.',
+    mkRoom: 'Criar sala', roomLbl: c => `Sala ${c}`, youHost: 'Você é o anfitrião: mande o link, espere todos marcarem e toque em Sortear.',
+    hostIs: n => `Anfitrião: ${n}`, nOnline: n => n === 1 ? '1 conectado' : `${n} conectados`,
+    copyLink: 'Copiar link', share: 'Compartilhar', qr: 'QR code', leave: 'Sair da sala', linkLbl: 'Link da sala',
+    invite: 'Bora jogar Fortuna comigo? Abra o link e marque seus 6 números:',
+    net_off: '', net_connecting: 'Conectando…', net_hostOpen: 'Sala aberta', net_guestOpen: 'Conectado', net_lost: 'Conexão caiu, reconectando…',
+    net_nohost: 'O anfitrião não está online. Tentando de novo…', net_taken: 'Este código de sala está aberto em outro aparelho.',
+    net_kicked: 'O anfitrião tirou você da sala.', net_full: 'A sala está cheia (8 jogadores).', net_nolib: 'Jogo online indisponível: sem conexão com a internet.',
+    you: 'você', hostTag: 'anfitrião', offline: 'offline', kick: 'Tirar da sala',
+    waitHost: 'Tudo certo! Aguardando o anfitrião sortear.', locking: 'Travando os bilhetes…', noReply: s => `Sem resposta de ${s}.`, skip: 'Sortear sem eles',
+    nextWait: 'Aguardando o anfitrião começar a próxima rodada.', joining: 'Entrando na sala…'
+  },
+  en: {
+    jackpot: 'Jackpot', round: n => `Round ${n}`,
+    sub: 'Each player marks 6 numbers from 1 to 30. The globe draws 6 balls.',
+    subDone: 'Draw complete. Check the tickets, then start the next round.',
+    addPlayer: 'Add player', name: 'Player name', player: n => `Player ${n}`, remove: 'Remove player',
+    qp: 'Quick pick', clear: 'Clear', pickHint: 'Pick 6 numbers from 1 to 30',
+    draw: 'Draw', qpAll: 'Quick pick for everyone', next: 'Next round', copy: 'Copy result', copied: 'Copied!',
+    verify: 'Check the draw', hide: 'Close check',
+    ready: 'All set. Press Draw.', missing: s => `Still needs 6 numbers: ${s}.`, drawing: 'Drawing…',
+    hits: n => n === 1 ? '1 hit' : `${n} hits`, noPrize: 'no prize',
+    won: (s, a) => `${s} won ${a}.`,
+    jackWin: (s, a, c) => `${s} matched all 6 numbers and won ${a}${c > 1 ? ' each' : ''}!`,
+    nobody: 'Nobody won a prize this round.', rolled: a => `The jackpot rolls over to ${a}.`,
+    roundTotal: a => `Paid out this round: ${a}.`,
+    sealed: 'Sealed draw (SHA-256)', sealHelp: 'This fingerprint was made before the tickets were locked. After the draw the seed is revealed so anyone can check it.',
+    sealHelpOnline: 'Made before the tickets were locked. The draw mixes the host’s seed with a random number from every player, so nobody, not even the host, can predict the balls.',
+    seed: 'Revealed seed', auditOk: (a, b) => `Automatic check: ${a} of ${b} rules passed`,
+    auditTitle: 'Independent check',
+    auditLead: 'Every rule is recalculated on this device by a second method, separate from the code that paid the prizes, across every round of this game.',
+    checks: {
+      commit: 'Every round’s fingerprint matches its revealed seed',
+      sealed: 'Every draw was sealed before the tickets were locked',
+      reproduce: 'Recomputing from the seed gives the same balls',
+      unique: 'Always 6 different balls, all from 1 to 30',
+      tickets: 'Every ticket has 6 different numbers from 1 to 30',
+      hits: 'Hits recounted by a second method agree',
+      prizes: 'Every prize follows the prize table',
+      jackpot: 'The jackpot rolled over or was split correctly',
+      totals: 'The scoreboard adds up: won − spent = balance',
+      mine: 'My ticket and my random number went into the draw unchanged'
+    },
+    commitLbl: 'Fingerprint (before)', seedLbl: 'Revealed seed', recompLbl: 'SHA-256 recomputed now', drawLbl: 'Balls',
+    yourself: 'Check it yourself: run SHA-256 on the seed with any tool and compare it with the fingerprint shown before the draw.',
+    copyAudit: 'Copy seed and fingerprint',
+    score: 'Scoreboard', colPlayer: 'Player', colWon: 'Won', colSpent: 'Spent', colNet: 'Balance',
+    lead: (s, a) => `${s} leads with ${a} in prizes.`, tieLead: (s, a) => `${s} are tied on ${a} in prizes each.`,
+    noPlay: 'No rounds yet. The scoreboard fills in after the first draw.', noWin: 'No prizes yet. Keep playing!',
+    paid: a => `Prizes paid this game: ${a}`, newGame: 'New game', confirmNew: 'Tap again to reset everything',
+    rules: 'How to play', r1h: 'Pick', r2h: 'Draw', r3h: 'Match',
+    r1: 'Each player marks 6 different numbers from 1 to 30, or taps Quick pick to choose at random.',
+    r2: a => `The globe draws 6 balls, all different. Each ticket costs ${a} per round.`,
+    r3: a => `Match 2 or more to win. Matching all 6 wins the jackpot, split equally if more than one ticket does. With no winner it grows by ${a}.`,
+    prizes: 'Prizes and odds per ticket', colHits: 'Hits', colPrize: 'Prize', colEur: 'In euros', colOdds: 'Odds',
+    oneIn: x => `1 in ${x}`,
+    rate: 'Exchange rate: R$ per €1', rateNote: 'Reference rate on 21 Dec 2026. Change it to use another rate.',
+    history: 'Past rounds', noHistory: 'No rounds yet.',
+    disclaimer: 'Just for fun. No real money is bet or paid; all amounts are pretend.',
+    left: 'left', globe: 'Lottery draw globe', tray: 'Drawn balls', result: 'Result', jackShort: 'jackpot', roundCol: 'Round',
+    online: 'Play online', onlineSub: 'Everyone plays on their own phone. Create a room and send the link.',
+    mkRoom: 'Create room', roomLbl: c => `Room ${c}`, youHost: 'You are the host: send the link, wait for everyone to pick, then press Draw.',
+    hostIs: n => `Host: ${n}`, nOnline: n => `${n} online`,
+    copyLink: 'Copy link', share: 'Share', qr: 'QR code', leave: 'Leave room', linkLbl: 'Room link',
+    invite: 'Play Fortuna with me! Open the link and pick your 6 numbers:',
+    net_off: '', net_connecting: 'Connecting…', net_hostOpen: 'Room open', net_guestOpen: 'Connected', net_lost: 'Connection lost, reconnecting…',
+    net_nohost: 'The host is not online. Trying again…', net_taken: 'This room code is open on another device.',
+    net_kicked: 'The host removed you from the room.', net_full: 'The room is full (8 players).', net_nolib: 'Online play unavailable: no internet connection.',
+    you: 'you', hostTag: 'host', offline: 'offline', kick: 'Remove from room',
+    waitHost: 'All set! Waiting for the host to draw.', locking: 'Locking tickets…', noReply: s => `No reply from ${s}.`, skip: 'Draw without them',
+    nextWait: 'Waiting for the host to start the next round.', joining: 'Joining the room…'
+  }
+};
+
+let state = null, prefs = {lang: 'pt', rate: RATE}, mode = 'local', room = '', myId = '';
+let shown = K, busy = false, timer = 0, armTimer = 0, auditOpen = false, qrOpen = false, ticketKey = '';
+let peer = null, conns = new Map(), hostConn = null, net = 'off', locks = {}, lockTimer = 0, waitIds = [], hostTries = 0, gTimer = 0, sendT = 0, openT = 0;
+let myPick = null, myName = '', mine = {};
+
+const $ = id => document.getElementById(id);
+const t = k => T[prefs.lang][k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const loc = () => prefs.lang === 'pt' ? 'pt-BR' : 'en-GB';
+const money = (c, cur, sign) => new Intl.NumberFormat(loc(), {style: 'currency', currency: cur, signDisplay: sign ? 'exceptZero' : 'auto'}).format(c / 100);
+const brl = (c, s) => money(c, 'BRL', s);
+const eur = (c, s) => money(Math.round(c / prefs.rate), 'EUR', s);
+const both = c => `${brl(c)} (≈ ${eur(c)})`;
+const list = a => { try { return new Intl.ListFormat(loc(), {type: 'conjunction'}).format(a); } catch (e) { return a.join(', '); } };
+const isLocal = () => mode === 'local', isHost = () => mode === 'host', isGuest = () => mode === 'guest';
+const sortN = a => a.slice().sort((x, y) => x - y);
+const cleanName = x => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
+const dname = x => { const nm = isGuest() && x && x.id === myId ? myName : (x && x.name); return String(nm || '').trim() || t('player')(x ? x.n : 0); };
+const last = () => state.history[state.history.length - 1];
+const isMine = p => isLocal() || p.id === myId;
+const pickOf = p => (isGuest() && p.id === myId && state.phase === 'pick' && myPick) ? myPick : p.pick;
+const nameOf = p => (isGuest() && p.id === myId) ? myName : (p.name || '');
+const active = () => state.players.filter(p => isLocal() || p.online || p.id === myId);
+const editable = p => isMine(p) && state.phase === 'pick' && !busy;
+const roomUrl = c => location.origin + location.pathname + '?sala=' + c;
+const fmtCode = c => c.toUpperCase().replace(/^(...)(...)$/, '$1-$2');
+const waUrl = u => 'https://wa.me/?text=' + encodeURIComponent(t('invite') + ' ' + u);
+const ballHtml = (n, cls) => { const g = Math.floor((n - 1) / 6); return `<div class="ball${cls || ''}" style="--c:${COL[g]};--c2:${COL2[g]}"><span>${pad(n)}</span></div>`; };
+function setHTML(el, h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } }
+
+// ---------- validation of anything stored or received ----------
+const isInt = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+const okId = x => typeof x === 'string' && /^[a-z0-9-]{2,40}$/i.test(x);
+const okNums = (a, max) => Array.isArray(a) && a.length <= max && a.every(x => isInt(x, 1, N)) && new Set(a).size === a.length;
+const okHex = (x, len) => typeof x === 'string' && (len ? x.length === len : x.length <= 64) && /^[0-9a-f]*$/.test(x);
+const okPlayer = p => !!p && okId(p.id) && isInt(p.n, 0, 1e6) && String(p.name == null ? '' : p.name).length <= 40 && okNums(p.pick, K);
+const okRecord = r => !!r && isInt(r.round, 1, 1e7) && okHex(r.seed) && okHex(r.commit, 64) && okNums(r.draw, K) && r.draw.length === K &&
+  Array.isArray(r.tickets) && r.tickets.length <= 12 && r.tickets.every(x => okPlayer(x) && (x.nonce == null || okHex(x.nonce))) &&
+  Array.isArray(r.hits) && r.hits.length === r.tickets.length && r.hits.every(h => isInt(h, 0, K)) &&
+  Array.isArray(r.prizes) && r.prizes.length === r.tickets.length && r.prizes.every(x => isInt(x, 0, 1e15)) && isInt(r.jackpotBefore, 0, 1e15) && isInt(r.jackpotAfter, 0, 1e15);
+const okBase = s => !!s && s.v === 1 && Array.isArray(s.players) && s.players.length <= 12 && s.players.every(okPlayer) && Array.isArray(s.history) && s.history.length <= 5000 && s.history.every(okRecord) &&
+  isInt(s.round, 1, 1e7) && isInt(s.jackpot, 0, 1e15) && ['pick', 'locking', 'done'].includes(s.phase) && (s.phase !== 'done' || s.history.length > 0);
+const okState = s => okBase(s) && s.players.length > 0 && okHex(s.seed);
+const okView = s => okBase(s) && okHex(s.commit, 64) && okId(s.hostId) && okHex(s.gid) && (s.lockIds == null || (Array.isArray(s.lockIds) && s.lockIds.every(okId)));
+
+// ---------- game state ----------
+function seal(s) { s.seed = randHex(16); s.commit = sha256(s.seed); s.commitAt = Date.now(); }
+function newPlayer(s) { const n = s.nextN++; return {id: 'p' + n + '-' + randHex(3), n, name: '', pick: quickPick()}; }
+function freshLocal(keep) {
+  const s = {v: 1, gid: randHex(6), jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: []};
+  if (keep && keep.length) { s.players = keep.map(p => ({id: p.id, n: p.n, name: p.name, pick: quickPick()})); s.nextN = Math.max(...keep.map(p => p.n)) + 1; }
+  else s.players = [newPlayer(s), newPlayer(s)];
+  seal(s); return s;
+}
+function freshOnline(name, keep, hostId) {
+  const s = {v: 1, gid: randHex(6), jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: [], lockIds: []};
+  if (keep && keep.length) { s.players = keep.map(p => ({id: p.id, n: p.n, name: p.name, pick: validPick(p.pick) ? p.pick.slice() : quickPick(), online: !!p.online})); s.nextN = Math.max(...keep.map(p => p.n)) + 1; s.hostId = hostId; }
+  else { const p = newPlayer(s); p.id = 'h' + randHex(6); p.name = name || ''; p.online = true; s.players.push(p); s.hostId = p.id; }
+  seal(s); return s;
+}
+function emptyView() { return {v: 1, gid: '', jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: [], commit: '', hostId: '', lockIds: []}; }
+function persist() {
+  try {
+    if (isLocal()) localStorage.setItem(KEY, JSON.stringify(state));
+    else if (isHost()) localStorage.setItem(HKEY + room, JSON.stringify(state));
+    else localStorage.setItem(GKEY + room, JSON.stringify({cid: myId, name: myName, mine}));
+  } catch (e) {}
+}
+function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
+function changed() { persist(); if (isHost()) broadcast(); renderAll(); }
+
+// ---------- rendering ----------
+function applyI18n() {
+  document.documentElement.lang = prefs.lang === 'pt' ? 'pt-BR' : 'en';
+  document.querySelectorAll('[data-i]').forEach(el => { if (el.dataset.armed) return; const v = t(el.dataset.i); if (typeof v === 'string' && el.textContent !== v) el.textContent = v; });
+  document.querySelectorAll('[data-ia]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ia)));
+  $('tray').setAttribute('aria-label', t('tray'));
+  $('copyTxt').setAttribute('aria-label', t('result'));
+  $('lang-pt').setAttribute('aria-pressed', prefs.lang === 'pt');
+  $('lang-en').setAttribute('aria-pressed', prefs.lang === 'en');
+}
+function renderHeader() { $('jackBRL').textContent = brl(state.jackpot); $('jackEUR').textContent = '≈ ' + eur(state.jackpot); }
+
+function buildGlobe() {
+  const R = 118, r = 16, cx = 150, cy = 145, pts = [];
+  for (let y = cy + R - r; pts.length < N; y -= r * 1.72) {
+    const hw = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)) - r, step = 2 * r + 1, k = Math.floor(2 * hw / step) + 1;
+    for (let i = 0; i < k && pts.length < N; i++) pts.push([cx - (k - 1) * step / 2 + i * step, y]);
+  }
+  const order = NUMS.slice().sort((a, b) => ((a * 7919) % 31) - ((b * 7919) % 31));
+  $('gballs').innerHTML = order.map((n, i) => {
+    const [x, y] = pts[i], g = Math.floor((n - 1) / 6);
+    const dx = ((n * 37) % 61) - 30, dy = -20 - ((n * 53) % 100), d = -((n * 13) % 60) / 100;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="gb" data-n="${n}" style="--x:${dx}px;--y:${dy}px;--d:${d}s"><circle r="${r}" fill="url(#b${g})"/><ellipse cx="-5" cy="-7" rx="5.5" ry="3.5" fill="#fff" opacity=".55"/><text y="4.6" text-anchor="middle">${n}</text></g></g>`;
+  }).join('');
+}
+function renderGlobe() {
+  const gone = state.phase === 'done' && last() ? last().draw.slice(0, shown) : [];
+  document.querySelectorAll('#gballs .gb').forEach(g => g.classList.toggle('gone', gone.includes(+g.dataset.n)));
+}
+function renderTray(popLast) {
+  const d = state.phase === 'done' && last() ? last().draw : [];
+  setHTML($('tray'), Array.from({length: K}, (_, i) => `<div class="slot">${i < shown && d[i] ? ballHtml(d[i], popLast && i === shown - 1 ? ' pop' : '') : ''}</div>`).join(''));
+}
+
+function shownPlayers() { if (isLocal()) return state.players; return state.players.filter(p => p.id === myId).concat(state.players.filter(p => p.id !== myId)); }
+function ticketHtml(p) {
+  const id = esc(p.id), me = isMine(p), canRm = isLocal() ? state.players.length > 1 : (isHost() && p.id !== myId);
+  const nameEl = me ? `<label class="vh" for="nm-${id}">${esc(t('name'))}</label><input id="nm-${id}" class="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${esc(t('player')(p.n))}">` : `<span class="name ro" id="pn-${id}"></span>`;
+  return `<article class="ticket${!isLocal() && me ? ' mine' : ''}${!isLocal() && !me && !p.online ? ' offline' : ''}" data-id="${id}">
+    <div class="thead">${nameEl}<span class="tag" id="tg-${id}"></span><span class="count" id="ct-${id}"></span>${canRm ? `<button class="x" type="button" data-act="rm" aria-label="${esc(isLocal() ? t('remove') : t('kick'))}">${ICON_X}</button>` : ''}</div>
+    <div class="grid" id="gr-${id}" role="group" aria-label="${esc(t('pickHint'))}">${NUMS.map(n => `<button class="n" type="button" data-n="${n}" aria-pressed="false">${pad(n)}</button>`).join('')}</div>
+    ${me ? `<div class="tfoot"><button class="btn s" type="button" data-act="qp">${esc(t('qp'))}</button><button class="btn s" type="button" data-act="clr">${esc(t('clear'))}</button></div>` : ''}
+    <div class="tres" id="rs-${id}" hidden></div></article>`;
+}
+function renderTickets() {
+  const ps = shownPlayers(), box = $('tickets');
+  if (!ps.length) { ticketKey = ''; setHTML(box, `<p class="wait">${esc(isGuest() ? (net === 'open' || net === 'connecting' ? t('joining') : t('net_' + net) || t('joining')) : '')}</p>`); return; }
+  const key = [mode, prefs.lang, state.players.length, ...ps.map(p => p.id + (isLocal() || p.online || p.id === myId ? 1 : 0))].join('|');
+  if (key !== ticketKey) { ticketKey = key; box._h = null; box.innerHTML = ps.map(ticketHtml).join(''); }
+  ps.forEach(updTicket);
+}
+function updTicket(p) {
+  const g = $('gr-' + p.id); if (!g) return;
+  const done = state.phase === 'done', r = done ? last() : null, drawn = r ? r.draw.slice(0, shown) : [], fin = done && shown >= K, can = editable(p), pk = pickOf(p);
+  for (const b of g.children) {
+    const n = +b.dataset.n, on = pk.includes(n), d = drawn.includes(n);
+    b.className = 'n' + (on && d ? ' hit' : on ? (fin ? ' on off' : ' on') : d ? ' drawn' : '');
+    b.setAttribute('aria-pressed', on); b.disabled = !can;
+  }
+  const ct = $('ct-' + p.id); ct.textContent = `${pk.length}/${K}`; ct.classList.toggle('full', pk.length === K);
+  const inp = $('nm-' + p.id); if (inp && document.activeElement !== inp) { const v = nameOf(p); if (inp.value !== v) inp.value = v; }
+  const pn = $('pn-' + p.id); if (pn) pn.textContent = dname(p);
+  const tg = $('tg-' + p.id);
+  if (tg) { tg.textContent = isLocal() ? '' : p.id === myId ? t('you') : !p.online ? t('offline') : p.id === state.hostId ? t('hostTag') : ''; tg.className = 'tag' + (!isLocal() && p.id !== myId && !p.online ? ' off' : ''); }
+  g.closest('.ticket').querySelectorAll('[data-act]').forEach(b => { b.disabled = b.dataset.act === 'rm' ? (isLocal() ? !can : (busy || state.phase === 'locking')) : !can; });
+  const rs = $('rs-' + p.id), i = fin && r ? r.tickets.findIndex(x => x.id === p.id) : -1;
+  rs.hidden = i < 0;
+  if (i >= 0) { const pr = r.prizes[i]; rs.className = 'tres' + (pr ? ' win' : ''); rs.innerHTML = `<span>${esc(t('hits')(r.hits[i]))}</span><span>${pr ? `${esc(brl(pr))} <small>≈ ${esc(eur(pr))}</small>` : esc(t('noPrize'))}</span>`; }
+}
+
+function announceLines(r) {
+  const w = r.tickets.map((x, i) => ({nm: dname(x), p: r.prizes[i], h: r.hits[i]})).filter(x => x.p > 0).sort((a, b) => b.p - a.p);
+  const out = [], jw = w.filter(x => x.h === K);
+  if (jw.length) out.push(t('jackWin')(list(jw.map(x => x.nm)), both(jw[0].p), jw.length));
+  w.filter(x => x.h < K).forEach(x => out.push(t('won')(x.nm, both(x.p))));
+  if (!w.length) out.push(t('nobody'));
+  if (w.length > 1) out.push(t('roundTotal')(both(w.reduce((s, x) => s + x.p, 0))));
+  if (r.rolled) out.push(t('rolled')(both(r.jackpotAfter)));
+  return out;
+}
+function auditNow() { return audit(state.history, state.jackpot, state.players, isGuest() ? mine : null, state.gid); }
+function renderStage() {
+  const done = state.phase === 'done', locking = state.phase === 'locking', fin = done && shown >= K, r = done ? last() : null, run = !isGuest();
+  $('roundTitle').textContent = t('round')(state.round);
+  $('roundSub').textContent = fin ? t('subDone') : t('sub');
+  const bad = active().filter(p => !validPick(pickOf(p)));
+  const an = $('announce');
+  if (isGuest() && !state.players.length) an.textContent = t('net_' + net) || t('joining');
+  else if (state.phase === 'pick') an.textContent = bad.length ? t('missing')(list(bad.map(dname))) : (isGuest() ? t('waitHost') : t('ready'));
+  else if (locking) an.textContent = isHost() && waitIds.length ? t('noReply')(list(waitIds.map(id => dname(state.players.find(p => p.id === id) || {n: 0})))) : t('locking');
+  else if (!fin) an.textContent = t('drawing');
+  else { const L = announceLines(r); if (isGuest()) L.push(t('nextWait')); setHTML(an, esc(L[0]) + (L.length > 1 ? `<small>${L.slice(1).map(esc).join(' ')}</small>` : '')); an._h = null; }
+  $('draw').hidden = !(run && state.phase === 'pick'); $('draw').disabled = busy || bad.length > 0;
+  $('qpall').hidden = !(isLocal() && state.phase === 'pick'); $('qpall').disabled = busy;
+  $('next').hidden = !(run && done); $('next').disabled = !fin;
+  $('skip').hidden = !(isHost() && locking && waitIds.length > 0);
+  $('copy').hidden = $('verify').hidden = !fin;
+  $('verify').textContent = auditOpen ? t('hide') : t('verify'); $('verify').setAttribute('aria-expanded', auditOpen);
+  $('addP').hidden = !isLocal(); $('addP').disabled = done || busy || state.players.length >= MAX_LOCAL;
+  $('newGame').hidden = isGuest();
+  if (!fin) $('copyBox').hidden = true;
+  const commit = done ? r.commit : state.commit;
+  if (!commit) { setHTML($('seal'), ''); return; }
+  const head = `<b>${esc(t('sealed'))}</b><code>${esc(commit)}</code>`;
+  if (fin) {
+    const res = auditNow(), okN = res.filter(x => x[1]).length;
+    setHTML($('seal'), head + `<b>${esc(t('seed'))}</b><code>${esc(r.seed)}</code><p class="${okN === res.length ? 'ok' : ''}">${esc(t('auditOk')(okN, res.length))}</p>`);
+  } else setHTML($('seal'), head + `<p>${esc(isLocal() ? t('sealHelp') : t('sealHelpOnline'))}</p>`);
+}
+
+function qrSvg(url) { try { if (typeof qrcode === 'undefined') return ''; const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({cellSize: 5, margin: 2, scalable: true}); } catch (e) { return ''; } }
+function renderOnline() {
+  const el = $('online'), noLib = typeof Peer === 'undefined';
+  if (isLocal()) {
+    setHTML(el, `<div class="ol"><div><b>${esc(t('online'))}</b><p>${esc(t('onlineSub'))}</p></div><button class="btn p sm" type="button" data-act="mk"${noLib ? ' disabled' : ''}>${esc(t('mkRoom'))}</button>${noLib ? `<p class="warn">${esc(t('net_nolib'))}</p>` : ''}</div>`);
+    return;
+  }
+  const url = roomUrl(room), on = state.players.filter(p => p.online || p.id === myId).length;
+  const stCls = net === 'open' ? 'ok' : ['taken', 'kicked', 'full', 'nolib'].includes(net) ? 'bad' : '';
+  const status = net === 'open' ? (isHost() ? t('net_hostOpen') : t('net_guestOpen')) : t('net_' + net);
+  const top = `<div class="ol-top"><b class="disp">${esc(t('roomLbl')(fmtCode(room)))}</b><span class="st ${stCls}" id="netSt">${esc(status)}</span>${state.players.length ? `<span class="st">${esc(t('nOnline')(on))}</span>` : ''}</div>`;
+  if (isHost()) {
+    setHTML(el, `<div class="ol room">${top}<p>${esc(t('youHost'))}</p>
+      <div class="ol-link"><label class="vh" for="roomLink">${esc(t('linkLbl'))}</label><input id="roomLink" readonly value="${esc(url)}"><button class="btn s" type="button" data-act="copyLink">${esc(t('copyLink'))}</button></div>
+      <div class="ol-btns"><a class="btn g" href="${esc(waUrl(url))}" target="_blank" rel="noopener">WhatsApp</a>${navigator.share ? `<button class="btn g" type="button" data-act="share">${esc(t('share'))}</button>` : ''}<button class="btn g" type="button" data-act="qr" aria-expanded="${qrOpen}">${esc(t('qr'))}</button><button class="btn g" type="button" data-act="leave">${esc(t('leave'))}</button></div>
+      ${qrOpen ? `<div class="qr">${qrSvg(url)}</div>` : ''}</div>`);
+  } else {
+    const host = state.players.find(p => p.id === state.hostId);
+    setHTML(el, `<div class="ol room">${top}${host ? `<p>${esc(t('hostIs')(dname(host)))}</p>` : ''}<div class="ol-btns"><button class="btn g" type="button" data-act="leave">${esc(t('leave'))}</button></div></div>`);
+  }
+}
+
+function renderAudit() {
+  const sec = $('audit');
+  if (!auditOpen || !state.history.length || state.phase !== 'done' || shown < K) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const r = last(), res = auditNow(), C = t('checks');
+  setHTML($('checks'), res.map(([k, ok]) => `<li class="${ok ? '' : 'bad'}">${ok ? ICON_OK : ICON_BAD}<span>${esc(C[k])}</span></li>`).join(''));
+  setHTML($('kv'), [[t('commitLbl'), r.commit], [t('seedLbl'), r.seed], [t('recompLbl'), sha256(r.seed)], [t('drawLbl'), r.draw.map(pad).join(' · ')]]
+    .map(([a, b]) => `<div><b>${esc(a)}</b><code>${esc(b)}</code></div>`).join(''));
+}
+
+function renderScore() {
+  const st = standings(state.players, state.history), played = state.history.length > 0;
+  const top = st.filter(e => e.won > 0 && e.won === (st[0] && st[0].won));
+  const ld = $('leader');
+  if (!played) ld.textContent = t('noPlay');
+  else if (!top.length) ld.textContent = t('noWin');
+  else { const nm = list(top.map(dname)), a = both(top[0].won); setHTML(ld, esc(top.length > 1 ? t('tieLead')(nm, a) : t('lead')(nm, a)).replace(esc(a), `<em>${esc(a)}</em>`)); ld._h = null; }
+  const total = st.reduce((s, e) => s + e.won, 0);
+  $('paid').textContent = played ? t('paid')(both(total)) : '';
+  if (!played) { setHTML($('scoreTable'), ''); return; }
+  const cell = (c, s) => `<td><b class="${s && c < 0 ? 'neg' : ''}">${esc(brl(c, s))}</b><small>≈ ${esc(eur(c, s))}</small></td>`;
+  setHTML($('scoreTable'), `<table class="stack"><thead><tr><th>${esc(t('colPlayer'))}</th><th>${esc(t('colWon'))}</th><th>${esc(t('colSpent'))}</th><th>${esc(t('colNet'))}</th></tr></thead><tbody>` +
+    st.map(e => `<tr class="${top.some(x => x.id === e.id) ? 'top' : ''}"><td>${esc(dname(e))}${e.here ? '' : ` <small>${esc(t('left'))}</small>`}</td>${cell(e.won)}${cell(e.spent)}${cell(e.net, true)}</tr>`).join('') + '</tbody></table>');
+}
+
+function renderRules() {
+  $('r1').textContent = t('r1'); $('r2').textContent = t('r2')(brl(TICKET)); $('r3').textContent = t('r3')(both(ROLL));
+  const nf = new Intl.NumberFormat(loc(), {maximumFractionDigits: 1});
+  const odds = h => { const x = 1 / chance(h); return t('oneIn')(x < 100 ? nf.format(Math.round(x * 10) / 10) : new Intl.NumberFormat(loc()).format(Math.round(x))); };
+  const rows = [6, 5, 4, 3, 2].map(h => {
+    const c = h === K ? state.jackpot : PRIZE[h];
+    return `<tr class="${h === K ? 'jp' : ''}"><td>${esc(t('hits')(h))}</td><td><b>${esc(brl(c))}</b>${h === K ? `<small>${esc(t('jackShort'))}</small>` : ''}</td><td>${esc(eur(c))}</td><td>${esc(odds(h))}</td></tr>`;
+  }).join('');
+  setHTML($('prizeTable'), `<table class="stack"><thead><tr><th>${esc(t('colHits'))}</th><th>${esc(t('colPrize'))}</th><th>${esc(t('colEur'))}</th><th>${esc(t('colOdds'))}</th></tr></thead><tbody>${rows}</tbody></table>`);
+  if (document.activeElement !== $('rate')) $('rate').value = prefs.rate;
+}
+
+function renderHistory() {
+  const H = state.history;
+  $('histEmpty').hidden = H.length > 0;
+  setHTML($('hist'), H.slice().reverse().slice(0, 60).map(r => {
+    const res = r.tickets.map((x, i) => `${dname(x)}: ${t('hits')(r.hits[i])}${r.prizes[i] ? ' · ' + brl(r.prizes[i]) : ''}`).join(' — ');
+    return `<li><b>${esc(t('round')(r.round))}</b><span class="mini">${sortN(r.draw).map(n => ballHtml(n)).join('')}</span><p>${esc(res)}</p></li>`;
+  }).join(''));
+}
+
+function renderAll() { applyI18n(); renderHeader(); renderOnline(); renderTickets(); renderGlobe(); renderTray(false); renderStage(); renderAudit(); renderScore(); renderRules(); renderHistory(); }
+
+function playReveal() {
+  clearTimeout(timer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { shown = K; busy = false; renderAll(); return; }
+  shown = 0; busy = true; renderAll(); $('globe').classList.add('spin');
+  const step = () => {
+    shown++; renderTray(true); renderGlobe(); state.players.forEach(updTicket);
+    if (shown < K) timer = setTimeout(step, 650);
+    else timer = setTimeout(() => {
+      $('globe').classList.remove('spin'); busy = false; renderAll();
+      const a = document.activeElement; if (!isGuest() && (!a || a === document.body || a.id === 'draw')) $('next').focus();
+    }, 450);
+  };
+  timer = setTimeout(step, 800);
+}
+
+// ---------- local game (one device) ----------
+function localDraw() {
+  if (state.phase !== 'pick' || busy) return;
+  if (state.players.some(p => !validPick(p.pick))) { renderStage(); return; }
+  const lockAt = Date.now();
+  const tickets = state.players.map(p => ({id: p.id, n: p.n, name: cleanName(p.name), pick: sortN(p.pick)}));
+  const draw = deriveDraw(state.seed), res = settle(state.jackpot, tickets, draw);
+  state.history.push({round: state.round, seed: state.seed, commit: state.commit, commitAt: state.commitAt, lockAt, draw, tickets,
+    hits: res.hits, prizes: res.prizes, jackpotBefore: state.jackpot, jackpotAfter: res.next, rolled: res.rolled});
+  state.jackpot = res.next; state.phase = 'done'; persist(); playReveal();
+}
+
+// ---------- online: host ----------
+function publicState() { const {seed, ...rest} = state; return JSON.parse(JSON.stringify(rest)); }
+function broadcast() { const s = publicState(); for (const [cid, c] of conns) if (c.open) try { c.send({t: 'state', s, you: cid}); } catch (e) {} }
+function createRoom() {
+  if (typeof Peer === 'undefined') return;
+  persist();
+  const code = Array.from({length: 6}, () => ALPHA[randInt(ALPHA.length)]).join('');
+  const nm = cleanName(state.players[0] && state.players[0].name);
+  enterHost(code, freshOnline(nm));
+}
+function enterHost(code, s) {
+  mode = 'host'; room = code; state = s; myId = s.hostId;
+  state.players.forEach(p => { p.online = p.id === myId; });
+  if (state.phase === 'locking') { state.phase = 'pick'; state.lockIds = []; }
+  locks = {}; waitIds = []; shown = K; busy = false; ticketKey = '';
+  try { history.replaceState(null, '', roomUrl(code)); } catch (e) {}
+  persist(); renderAll(); connectHost(); startHostBeat();
+}
+function connectHost() {
+  if (typeof Peer === 'undefined') { net = 'nolib'; renderAll(); return; }
+  net = 'connecting'; renderOnline();
+  if (peer) try { peer.destroy(); } catch (e) {}
+  const pr = peer = new Peer(PEER_PREFIX + room, {debug: 0});
+  pr.on('open', () => { if (peer !== pr) return; net = 'open'; hostTries = 0; renderOnline(); });
+  pr.on('connection', c => {
+    c.seen = Date.now();
+    c.on('open', () => { c.seen = Date.now(); });
+    c.on('data', m => onGuestMsg(c, m));
+    c.on('close', () => dropConn(c));
+    c.on('error', () => dropConn(c));
+  });
+  pr.on('disconnected', () => { if (peer !== pr || pr.destroyed) return; net = 'lost'; renderOnline(); setTimeout(() => { if (peer === pr && !pr.destroyed && pr.disconnected) try { pr.reconnect(); } catch (e) {} }, 1500); });
+  pr.on('error', e => {
+    if (peer !== pr) return;
+    if (e.type === 'unavailable-id') { if (hostTries++ < 12) { net = 'connecting'; renderOnline(); setTimeout(() => { if (peer === pr) connectHost(); }, 2500); } else { net = 'taken'; renderOnline(); } }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { net = 'lost'; renderOnline(); setTimeout(() => { if (peer === pr) connectHost(); }, 4000); }
+  });
+}
+// Heartbeat: WebRTC can take a minute to notice a closed phone, so both sides ping and give up after 12 s of silence.
+const SILENCE = 12000;
+let beatT = 0, gBeat = 0, lastHost = 0;
+function startHostBeat() {
+  clearInterval(beatT);
+  beatT = setInterval(() => {
+    const now = Date.now();
+    for (const c of [...conns.values()]) {
+      if (now - (c.seen || now) > SILENCE) { try { c.close(); } catch (e) {} dropConn(c); }
+      else if (c.open) try { c.send({t: 'ping'}); } catch (e) {}
+    }
+  }, 3000);
+}
+function onGuestMsg(c, m) {
+  if (!m || typeof m !== 'object' || peer == null) return;
+  c.seen = Date.now();
+  if (m.t === 'pong') return;
+  if (m.t === 'hello') {
+    if (!okId(m.cid) || m.cid === myId) { try { c.close(); } catch (e) {} return; }
+    let p = state.players.find(x => x.id === m.cid);
+    if (!p) {
+      if (state.players.length >= MAX_ONLINE) { try { c.send({t: 'full'}); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); return; }
+      p = {id: m.cid, n: state.nextN++, name: cleanName(m.name), pick: okNums(m.pick, K) && m.pick.length === K ? sortN(m.pick) : quickPick(), online: true};
+      state.players.push(p);
+    } else if (m.name != null) p.name = cleanName(m.name);
+    const old = conns.get(m.cid); if (old && old !== c) try { old.close(); } catch (e) {}
+    conns.set(m.cid, c); c.cid = m.cid; p.online = true;
+    changed(); return;
+  }
+  const cid = c.cid, p = cid && state.players.find(x => x.id === cid); if (!p) return;
+  if (m.t === 'ticket') {
+    if (m.name != null) p.name = cleanName(m.name);
+    if (state.phase === 'pick' && okNums(m.pick, K)) p.pick = sortN(m.pick);
+    changed();
+  } else if (m.t === 'lock') {
+    if (state.phase === 'locking' && m.round === state.round && (state.lockIds || []).includes(cid) && !locks[cid] && validPick(m.pick) && okHex(m.nonce, 32)) {
+      locks[cid] = {pick: sortN(m.pick), nonce: m.nonce}; p.pick = sortN(m.pick); checkLocks();
+    }
+  }
+}
+function dropConn(c) {
+  if (!c.cid || conns.get(c.cid) !== c) return;
+  conns.delete(c.cid);
+  const p = state.players.find(x => x.id === c.cid); if (p) p.online = false;
+  if (state.phase === 'locking') checkLocks(); else changed();
+}
+function hostDraw() {
+  if (state.phase !== 'pick' || busy) return;
+  const act = active(); if (act.some(p => !validPick(p.pick))) { renderAll(); return; }
+  state.phase = 'locking'; state.lockIds = act.map(p => p.id); locks = {}; waitIds = [];
+  const me = state.players.find(p => p.id === myId);
+  locks[myId] = {pick: sortN(me.pick), nonce: randHex(16)};   // the host's own ticket is fixed before any player's randomness arrives
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(() => { if (state.phase === 'locking') { waitIds = state.lockIds.filter(id => !locks[id]); renderAll(); } }, 6000);
+  changed(); checkLocks();
+}
+function checkLocks() {
+  if (state.phase !== 'locking') return;
+  state.lockIds = state.lockIds.filter(id => locks[id] || state.players.some(p => p.id === id && p.online));
+  if (state.lockIds.every(id => locks[id])) { finalize(); return; }
+  if (waitIds.length) waitIds = state.lockIds.filter(id => !locks[id]);
+  changed();
+}
+function finalize() {
+  clearTimeout(lockTimer); waitIds = [];
+  const tickets = state.lockIds.map(id => { const p = state.players.find(x => x.id === id) || {n: 0, name: ''}; return {id, n: p.n, name: cleanName(p.name), pick: sortN(locks[id].pick), nonce: locks[id].nonce}; });
+  const rec = {round: state.round, seed: state.seed, commit: state.commit, commitAt: state.commitAt, lockAt: Date.now(), draw: [], tickets};
+  rec.draw = deriveDraw(drawSeedOf(rec));
+  const res = settle(state.jackpot, tickets, rec.draw);
+  Object.assign(rec, {hits: res.hits, prizes: res.prizes, jackpotBefore: state.jackpot, jackpotAfter: res.next, rolled: res.rolled});
+  state.history.push(rec); state.jackpot = res.next; state.phase = 'done'; locks = {};
+  persist(); broadcast(); playReveal();
+}
+function kick(id) {
+  const c = conns.get(id);
+  if (c) { try { c.send({t: 'kick'}); } catch (e) {} conns.delete(id); setTimeout(() => { try { c.close(); } catch (e) {} }, 400); }
+  state.players = state.players.filter(p => p.id !== id);
+  changed();
+}
+
+// ---------- online: guest ----------
+function enterGuest(code) {
+  mode = 'guest'; room = code;
+  let g = null; try { g = JSON.parse(localStorage.getItem(GKEY + code)); } catch (e) {}
+  myId = g && okId(g.cid) ? g.cid : 'g' + randHex(6);
+  myName = g ? cleanName(g.name) : ''; mine = g && g.mine && typeof g.mine === 'object' ? g.mine : {};
+  myPick = null; state = emptyView(); shown = K; busy = false; ticketKey = '';
+  persist(); renderAll(); connectGuest();
+  clearInterval(gBeat);
+  gBeat = setInterval(() => {
+    if (!isGuest() || !hostConn || !hostConn.open || Date.now() - lastHost <= SILENCE) return;
+    const c = hostConn; hostConn = null; try { c.close(); } catch (e) {}
+    net = 'lost'; renderAll(); retry(500);
+  }, 3000);
+}
+function connectGuest() {
+  if (typeof Peer === 'undefined') { net = 'nolib'; renderAll(); return; }
+  if (['kicked', 'full'].includes(net)) return;
+  net = 'connecting'; renderOnline();
+  if (peer && !peer.destroyed) { if (peer.open) dial(); else if (peer.disconnected) try { peer.reconnect(); } catch (e) {} return; }
+  const pr = peer = new Peer({debug: 0});
+  pr.on('open', () => { if (peer === pr) dial(); });
+  pr.on('disconnected', () => { if (peer === pr && !pr.destroyed) setTimeout(() => { if (peer === pr && pr.disconnected && !pr.destroyed) try { pr.reconnect(); } catch (e) {} }, 1500); });
+  pr.on('error', e => {
+    if (peer !== pr) return;
+    if (e.type === 'peer-unavailable') { net = 'nohost'; renderAll(); retry(3000); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(e.type)) { net = 'lost'; renderAll(); retry(4000); }
+  });
+}
+function dial() {
+  if (['kicked', 'full'].includes(net)) return;
+  if (hostConn) try { hostConn.close(); } catch (e) {}
+  const c = hostConn = peer.connect(PEER_PREFIX + room, {reliable: true, serialization: 'json'});
+  clearTimeout(openT);
+  openT = setTimeout(() => { if (hostConn === c && !c.open) { try { c.close(); } catch (e) {} net = 'nohost'; renderAll(); retry(1000); } }, 15000);
+  c.on('open', () => { if (hostConn !== c) return; clearTimeout(openT); lastHost = Date.now(); net = 'open'; renderAll(); c.send({t: 'hello', cid: myId, name: myName, pick: myPick || undefined}); });
+  c.on('data', m => { if (hostConn !== c) return; lastHost = Date.now(); if (m && m.t === 'ping') { try { c.send({t: 'pong'}); } catch (e) {} return; } onHostMsg(m); });
+  c.on('close', () => { if (hostConn !== c || ['kicked', 'full'].includes(net)) return; net = 'lost'; renderAll(); retry(2500); });
+  c.on('error', () => {});
+}
+function retry(ms) {
+  clearTimeout(gTimer);
+  gTimer = setTimeout(() => {
+    if (!isGuest() || ['kicked', 'full'].includes(net)) return;
+    if (!peer || peer.destroyed) { peer = null; connectGuest(); }
+    else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} retry(2500); }
+    else if (peer.open) dial();
+    else retry(2000);
+  }, ms);
+}
+function sendTicket() {
+  clearTimeout(sendT);
+  sendT = setTimeout(() => { if (hostConn && hostConn.open) try { hostConn.send({t: 'ticket', name: myName, pick: myPick || []}); } catch (e) {} }, 120);
+}
+function onHostMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'kick') { net = 'kicked'; renderAll(); try { hostConn.close(); } catch (e) {} return; }
+  if (m.t === 'full') { net = 'full'; renderAll(); return; }
+  if (m.t !== 'state' || !okView(m.s)) return;
+  const prev = state, s = m.s, meP = s.players.find(p => p.id === myId);
+  if (!prev.gid || prev.gid !== s.gid || prev.round !== s.round || myPick === null) myPick = meP ? meP.pick.slice() : null;
+  const key = s.gid + ':' + s.round;
+  for (const k of Object.keys(mine)) if (!k.startsWith(s.gid + ':')) delete mine[k];
+  if (s.phase === 'pick' && mine[key]) delete mine[key];                 // a lock that never became a draw
+  if (s.phase === 'locking' && (s.lockIds || []).includes(myId)) {
+    if (!mine[key]) {
+      const pick = validPick(myPick) ? sortN(myPick) : (meP && validPick(meP.pick) ? sortN(meP.pick) : null);
+      if (pick) mine[key] = {id: myId, nonce: randHex(16), pick, commit: s.commit};  // commit = the seal I saw before locking
+    }
+    const mk = mine[key];
+    if (mk && hostConn && hostConn.open) try { hostConn.send({t: 'lock', round: s.round, nonce: mk.nonce, pick: mk.pick}); } catch (e) {}
+  }
+  persist();
+  const isNew = prev.gid === s.gid && s.phase === 'done' && s.history.length > prev.history.length;
+  state = s;
+  if (isNew) playReveal(); else renderAll();
+  if (s.phase === 'pick' && meP && myPick && (meP.pick.join() !== sortN(myPick).join() || cleanName(meP.name) !== cleanName(myName))) sendTicket();
+}
+function leaveRoom() { try { if (peer) peer.destroy(); } catch (e) {} location.href = location.pathname; }
+
+// ---------- shared actions ----------
+function nextRound() {
+  if (state.phase !== 'done' || busy || isGuest()) return;
+  state.round++; state.phase = 'pick'; state.lockIds = []; seal(state);
+  shown = K; auditOpen = false; locks = {}; waitIds = [];
+  changed(); $('draw').focus();
+}
+function copyText(txt, btn, fallback) {
+  const label = btn.textContent;
+  try {
+    navigator.clipboard.writeText(txt).then(() => { btn.textContent = t('copied'); setTimeout(() => { btn.textContent = label; }, 1600); }, fallback);
+  } catch (e) { fallback(); }
+}
+function resultText() {
+  const r = last();
+  return [`Fortuna · ${t('round')(r.round)}`, `${t('drawLbl')}: ${r.draw.map(pad).join(' · ')}`,
+    ...r.tickets.map((x, i) => `${dname(x)}: ${t('hits')(r.hits[i])} · ${r.prizes[i] ? both(r.prizes[i]) : t('noPrize')}`),
+    `${t('jackpot')}: ${both(state.jackpot)}`, `${t('seedLbl')}: ${r.seed}`, `SHA-256: ${r.commit}`].join('\n');
+}
+
+{
+  const tk = $('tickets');
+  tk.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const art = b.closest('.ticket'); if (!art) return;
+    const p = state.players.find(x => x.id === art.dataset.id); if (!p) return;
+    if (b.dataset.act === 'rm') {
+      if (isLocal()) { if (state.phase === 'pick' && !busy && state.players.length > 1) { state.players = state.players.filter(x => x !== p); changed(); } }
+      else if (isHost() && p.id !== myId && state.phase !== 'locking' && !busy) kick(p.id);
+      return;
+    }
+    if (!editable(p)) return;
+    let pk = (isGuest() ? (myPick || []) : p.pick).slice();
+    if (b.dataset.n) {
+      const n = +b.dataset.n, i = pk.indexOf(n);
+      if (i >= 0) pk.splice(i, 1);
+      else if (pk.length < K) pk = sortN(pk.concat(n));
+      else { const ct = $('ct-' + p.id); ct.classList.remove('shake'); void ct.offsetWidth; ct.classList.add('shake'); return; }
+    } else if (b.dataset.act === 'qp') pk = quickPick();
+    else if (b.dataset.act === 'clr') pk = [];
+    else return;
+    if (isGuest()) { myPick = pk; persist(); sendTicket(); updTicket(p); renderStage(); }
+    else { p.pick = pk; changed(); }
+  });
+  tk.addEventListener('input', e => {
+    if (!e.target.classList.contains('name')) return;
+    const p = state.players.find(x => x.id === e.target.closest('.ticket').dataset.id); if (!p || !isMine(p)) return;
+    const v = e.target.value.slice(0, 24);
+    if (isGuest()) { myName = v; persist(); sendTicket(); renderStage(); renderScore(); renderHistory(); }
+    else { p.name = v; changed(); }
+  });
+  $('online').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return;
+    const url = roomUrl(room), a = b.dataset.act;
+    if (a === 'mk') createRoom();
+    else if (a === 'copyLink') copyText(url, b, () => { const i = $('roomLink'); if (i) { i.focus(); i.select(); } });
+    else if (a === 'share') { try { navigator.share({title: 'Fortuna', text: t('invite'), url}).catch(() => {}); } catch (err) {} }
+    else if (a === 'qr') { qrOpen = !qrOpen; renderOnline(); }
+    else if (a === 'leave') leaveRoom();
+  });
+  $('draw').addEventListener('click', () => { if (isLocal()) localDraw(); else if (isHost()) hostDraw(); });
+  $('next').addEventListener('click', nextRound);
+  $('skip').addEventListener('click', () => { if (!isHost() || state.phase !== 'locking') return; state.lockIds = state.lockIds.filter(id => locks[id]); waitIds = []; checkLocks(); });
+  $('qpall').addEventListener('click', () => { if (!isLocal() || state.phase !== 'pick' || busy) return; state.players.forEach(p => { p.pick = quickPick(); }); changed(); });
+  $('addP').addEventListener('click', () => {
+    if (!isLocal() || state.phase !== 'pick' || busy || state.players.length >= MAX_LOCAL) return;
+    const p = newPlayer(state); state.players.push(p); changed();
+    const el = $('nm-' + p.id); if (el) el.focus();
+  });
+  $('copy').addEventListener('click', e => { const txt = resultText(); copyText(txt, e.currentTarget, () => { $('copyBox').hidden = false; $('copyTxt').value = txt; $('copyTxt').select(); }); });
+  $('copyAudit').addEventListener('click', e => { const r = last(); if (r) copyText(`${t('seedLbl')}: ${r.seed}\n${t('commitLbl')}: ${r.commit}`, e.currentTarget, () => {}); });
+  $('verify').addEventListener('click', () => { auditOpen = !auditOpen; renderStage(); renderAudit(); if (auditOpen) $('audit').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
+  $('newGame').addEventListener('click', e => {
+    if (isGuest()) return;
+    const b = e.currentTarget;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = t('confirmNew'); clearTimeout(armTimer); armTimer = setTimeout(() => { delete b.dataset.armed; b.textContent = t('newGame'); }, 4000); return; }
+    delete b.dataset.armed; clearTimeout(armTimer); clearTimeout(timer); busy = false; shown = K; auditOpen = false;
+    $('globe').classList.remove('spin');
+    if (isLocal()) state = freshLocal(state.players);
+    else { state = freshOnline('', state.players, state.hostId); locks = {}; waitIds = []; }
+    changed();
+  });
+  const setLang = l => { if (prefs.lang === l) return; prefs.lang = l; savePrefs(); ticketKey = ''; renderAll(); };
+  $('lang-pt').addEventListener('click', () => setLang('pt'));
+  $('lang-en').addEventListener('click', () => setLang('en'));
+  $('rate').addEventListener('input', e => {
+    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    if (!(v >= 0.5 && v <= 50)) return;
+    prefs.rate = v; savePrefs(); renderAll();
+  });
+  addEventListener('claude:export', e => e.detail.setRows('#hist', state.history.map(r => ({
+    [t('roundCol')]: r.round,
+    [t('drawLbl')]: r.draw.map(pad).join(' '),
+    [t('result')]: r.tickets.map((x, i) => `${dname(x)}: ${t('hits')(r.hits[i])}, ${r.prizes[i] ? both(r.prizes[i]) : t('noPrize')}`).join('; '),
+    [t('jackpot')]: both(r.jackpotAfter),
+    [t('seedLbl')]: r.seed, 'SHA-256': r.commit
+  }))));
+}
+
+function roomFromUrl() {
+  let c = '';
+  try { c = new URLSearchParams(location.search).get('sala') || ''; } catch (e) {}
+  if (!c && /^#[a-z0-9]{6}$/i.test(location.hash)) c = location.hash.slice(1);
+  c = c.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return /^[a-z0-9]{6}$/.test(c) ? c : '';
+}
+function start(d) {
+  let pr = null, old = null;
+  try { pr = JSON.parse(localStorage.getItem(PKEY)); } catch (e) {}
+  try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  prefs.lang = pr && T[pr.lang] ? pr.lang : (old && T[old.lang] ? old.lang : ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en'));
+  prefs.rate = pr && pr.rate >= 0.5 && pr.rate <= 50 ? pr.rate : (old && old.rate >= 0.5 && old.rate <= 50 ? old.rate : RATE);
+  savePrefs(); buildGlobe();
+  const code = roomFromUrl();
+  if (code) {
+    let hs = null; try { hs = JSON.parse(localStorage.getItem(HKEY + code)); } catch (e) {}
+    if (okState(hs) && okId(hs.hostId) && hs.players.some(p => p.id === hs.hostId)) enterHost(code, hs); else enterGuest(code);
+    return;
+  }
+  mode = 'local';
+  let s = okState(d) ? d : (okState(old) ? old : null);
+  if (!s) s = freshLocal();
+  if (s.phase === 'locking') s.phase = 'pick';
+  state = s; shown = K; busy = false; renderAll(); persist();
+}
+window.claude?.hot?.snapshot?.(() => (isLocal() ? state : null));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
