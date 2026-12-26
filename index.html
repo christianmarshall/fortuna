@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fortuna lottery</title>
-<meta name="claude:search" content="A bilingual Portuguese and English lottery party game. Friends join one room from a shared link or QR code and each plays on their own phone, or everyone shares one device. Each player marks 6 numbers from 1 to 30, a glass globe draws six balls, and play-money prizes show in Brazilian reais and euros. Every draw is sealed with SHA-256, mixed with each player's randomness, and audited on every device.">
-<meta name="description" content="Fortuna: loteria online para jogar com amigos pelo link. Online lottery game to play with friends from a link.">
+<meta name="claude:search" content="A bilingual Portuguese and English lottery party game. Friends join one room from a shared link or QR code and each plays on their own phone, or everyone shares one device. Each player marks 6 numbers from 1 to 60, quick pick favours the numbers drawn most often in Brazil&#39;s Mega-Sena, a glass globe draws six balls, and play-money prizes show in reais and euros. Every draw is sealed with SHA-256 and audited on every device.">
+<meta name="description" content="Fortuna: loteria de 1 a 60 para jogar com amigos pelo link. Lottery game (1 to 60) to play with friends from a link.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@ header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-tem
 @media(max-width:900px) and (min-width:601px){.machine{grid-template-columns:minmax(0,240px) minmax(0,1fr);align-items:center}.ctrl{justify-items:start;text-align:left}.actions{justify-content:flex-start}}
 @media(max-width:600px){.globe{width:min(100%,240px)}}
 
-.gb text{font:800 13px Rubik,sans-serif;fill:#2b0912}
+.gb text{font:800 11px Rubik,sans-serif;fill:#2b0912}
 .gb{transition:opacity .35s}
 .gb.gone{opacity:0}
 .spin .gb{animation:jig .62s ease-in-out infinite;animation-delay:var(--d)}
@@ -173,6 +173,15 @@ tr.top td:first-child{color:var(--sun);font-weight:600}
 .rules td{border-bottom-color:var(--line)}
 .rules td small{color:rgba(43,9,18,.65)}
 .rules tr.jp td{background:#fff0bf}
+.hot-h{margin-top:36px}
+.hot-note{color:rgba(43,9,18,.75);max-width:72ch;margin:6px 0 16px}
+.hot-note a{color:var(--wine)}
+.hot{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 32px}
+.hot li{display:grid;grid-template-columns:30px minmax(0,1fr) 5.6em;gap:10px;align-items:center}
+.hot .bar{height:12px;border-radius:6px;background:var(--paper2);position:relative}
+.hot .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--wine);border-radius:6px}
+.hot .bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.hot li>span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:22px}
 .rate label{font-weight:600}
 .rate input{width:9em;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
@@ -232,11 +241,11 @@ footer a{color:var(--txt)}
         <rect x="86" y="324" width="128" height="8" rx="3" fill="#8a5c08"/>
         <rect x="135" y="266" width="30" height="26" rx="4" fill="url(#brass)"/>
         <circle cx="150" cy="145" r="128" fill="#1d0209" opacity=".6"/>
+        <path d="M16 145 A134 22 0 0 1 284 145" stroke="url(#brass)" stroke-width="6" fill="none"/>
         <g clip-path="url(#inside)"><g id="gballs"></g></g>
         <circle cx="150" cy="145" r="128" fill="url(#glass)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
         <path d="M58 92 A112 112 0 0 1 128 34" stroke="#fff" stroke-opacity=".6" stroke-width="7" fill="none" stroke-linecap="round"/>
         <path d="M74 110 A92 92 0 0 1 92 82" stroke="#fff" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M16 145 A134 22 0 0 0 284 145" stroke="url(#brass)" stroke-width="6" fill="none"/>
         <circle cx="16" cy="145" r="10" fill="url(#brass)"/><circle cx="284" cy="145" r="10" fill="url(#brass)"/>
         <circle cx="150" cy="17" r="7" fill="url(#brass)"/>
       </svg>
@@ -258,7 +267,7 @@ footer a{color:var(--txt)}
 
     <div class="players">
       <div class="phead">
-        <div><h1 class="disp" id="roundTitle">Rodada 1</h1><p id="roundSub" data-i="sub">Cada jogador marca 6 números de 1 a 30. O globo sorteia 6 bolas.</p></div>
+        <div><h1 class="disp" id="roundTitle">Rodada 1</h1><p id="roundSub" data-i="sub">Cada jogador marca 6 números de 1 a 60. O globo sorteia 6 bolas.</p></div>
         <button class="btn g" id="addP" type="button" data-i="addPlayer">Adicionar jogador</button>
       </div>
       <div class="online" id="online"></div>
@@ -300,6 +309,9 @@ footer a{color:var(--txt)}
     </div>
     <h3 class="t" data-i="prizes">Prêmios e chances por bilhete</h3>
     <div id="prizeTable"></div>
+    <h3 class="t hot-h" data-i="hotTitle">Os números que mais saíram na Mega-Sena</h3>
+    <p class="hot-note"><span id="hotNote"></span> <a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" data-i="hotSrc">Resultados oficiais na Caixa</a></p>
+    <ol class="hot" id="hotList"></ol>
     <div class="rate">
       <label for="rate" data-i="rate">Câmbio: R$ por 1 €</label>
       <input id="rate" type="number" min="0.5" max="50" step="0.0001" inputmode="decimal">
@@ -320,7 +332,7 @@ footer a{color:var(--txt)}
 <footer class="band">
   <div class="wrap">
     <p data-i="disclaimer">Jogo só por diversão. Nenhum dinheiro real é apostado ou pago; todos os valores são fictícios.</p>
-    <p>Fortuna · 6/30</p>
+    <p>Fortuna · 6/60</p>
   </div>
 </footer>
 
@@ -329,11 +341,11 @@ footer a{color:var(--txt)}
 <script>
 {
 /*LOGIC-START*/
-const N = 30, K = 6;                 // pick 6 different numbers from 1..30
+const N = 60, K = 6;                 // pick 6 different numbers from 1..60
 const TICKET = 500;                  // R$ 5,00 per ticket (all money in integer centavos)
-const BASE = 100000000;              // jackpot starts at R$ 1.000.000,00
-const ROLL = 25000000;               // grows R$ 250.000,00 each round nobody hits 6
-const PRIZE = {2: 500, 3: 3000, 4: 50000, 5: 2500000}; // fixed tiers; 6 hits = jackpot
+const BASE = 300000000;              // jackpot starts at R$ 3.000.000,00
+const ROLL = 50000000;               // grows R$ 500.000,00 each round nobody hits 6
+const PRIZE = {2: 500, 3: 10000, 4: 200000, 5: 5000000}; // fixed tiers: R$ 5, 100, 2.000, 50.000; 6 hits = jackpot
 
 // SHA-256 (FIPS 180-4), synchronous so it also works where crypto.subtle is missing.
 const rotr = (x, n) => (x >>> n) | (x << (32 - n));
@@ -364,7 +376,21 @@ function randBytes(len) { const a = new Uint8Array(len); if (cryptoOk) crypto.ge
 function randU32() { const b = randBytes(4); return ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0; }
 function randInt(n) { const lim = Math.floor(2 ** 32 / n) * n; let x; do x = randU32(); while (x >= lim); return x % n; } // no modulo bias
 function randHex(len) { return Array.from(randBytes(len), x => x.toString(16).padStart(2, '0')).join(''); }
-function quickPick() { const s = new Set(); while (s.size < K) s.add(randInt(N) + 1); return [...s].sort((a, b) => a - b); }
+// How often each number 1..60 came up in Brazil's Mega-Sena, draws 1-3099 (11 Mar 1996 - 15 Dec 2026), from Caixa's published results.
+const MEGA = {last: 3099, date: [2026, 12, 15], counts: [302,  309,  285,  328,  337,  317,  289,  304,  298,  365,  326,  286,  316,  307,  276,  322,  331,  295,  298,  300,  262,  281,  326,  310,  306,  250,  334,  323,  306,  332,  287,  327,  333,  326,  327,  317,  336,  331,  299,  296,  316,  327,  329,  327,  300,  322,  296,  290,  313,  301,  312,  309,  352,  319,  265,  320,  296,  303,  297,  300]};
+// Quick pick favours history: it draws among the 20 most-drawn numbers (ties at 20th included), weighted by how often each came up.
+// A style of play, not an edge: this game's own draw (deriveDraw) gives every number 1..60 the same chance, like any fair lottery.
+const HOT = (() => { const r = Array.from({length: N}, (_, i) => i + 1).sort((a, b) => MEGA.counts[b - 1] - MEGA.counts[a - 1] || a - b); const cut = MEGA.counts[r[19] - 1]; return r.filter(n => MEGA.counts[n - 1] >= cut); })();
+function weightedOrder() {
+  const pool = HOT.slice(), out = [];
+  while (out.length < K) {
+    let r = randInt(pool.reduce((s, n) => s + MEGA.counts[n - 1], 0)), i = 0;   // integer weights, unbiased
+    while (r >= MEGA.counts[pool[i] - 1]) r -= MEGA.counts[pool[i++] - 1];
+    out.push(pool.splice(i, 1)[0]);
+  }
+  return out;
+}
+function quickPick() { return weightedOrder().sort((a, b) => a - b); }
 function validPick(p) { return Array.isArray(p) && p.length === K && new Set(p).size === K && p.every(x => Number.isInteger(x) && x >= 1 && x <= N); }
 
 // The draw is fixed by the sealed seed: balls come from SHA-256(seed:counter), 32 bits at a time,
@@ -408,11 +434,10 @@ function standings(players, history) {
 }
 // Independent audit: recomputes every rule with different code (bitmasks, its own prize table, full replay).
 // mine (online players only): {"<game id>:<round>": {id, nonce, pick, commit}} = what this device sent.
-const mask = a => a.reduce((m, x) => m | (1 << x), 0);
-const popc = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+const marks = a => { const m = new Uint8Array(N + 1); a.forEach(x => { m[x] = 1; }); return m; };
 function audit(history, jackpotNow, players, mine, gid) {
   if (!history.length) return [];
-  const TABLE = [0, 0, 500, 3000, 50000, 2500000];
+  const TABLE = [0, 0, 500, 10000, 200000, 5000000];
   const inRange = a => a.every(x => Number.isInteger(x) && x >= 1 && x <= N);
   const ok = {commit: true, sealed: true, reproduce: true, unique: true, tickets: true, hits: true, prizes: true, jackpot: true, totals: true};
   let jp = BASE, myRounds = 0, myOk = true; const paid = {}, spent = {};
@@ -424,7 +449,7 @@ function audit(history, jackpotNow, players, mine, gid) {
     if (!(r.draw.length === K && new Set(r.draw).size === K && inRange(r.draw))) ok.unique = false;
     if (!r.tickets.every(t => t.pick.length === K && new Set(t.pick).size === K && inRange(t.pick))) ok.tickets = false;
     if (new Set(r.tickets.map(t => t.id)).size !== r.tickets.length) ok.tickets = false;
-    const dm = mask(r.draw), hs = r.tickets.map(t => popc(mask(t.pick) & dm));
+    const dm = marks(r.draw), hs = r.tickets.map(t => t.pick.reduce((c, x) => c + dm[x], 0));
     if (hs.join() !== r.hits.join()) ok.hits = false;
     if (r.jackpotBefore !== jp) ok.jackpot = false;
     const w = hs.filter(x => x === K).length, share = w ? Math.floor(jp / w) : 0;
@@ -450,8 +475,8 @@ function audit(history, jackpotNow, players, mine, gid) {
 /*LOGIC-END*/
 
 const RATE = 6.0426;  // BRL per EUR, XE mid-market 21 Dec 2026
-const KEY = 'fortuna.v1', PKEY = 'fortuna.prefs', HKEY = 'fortuna.host.', GKEY = 'fortuna.guest.';
-const PEER_PREFIX = 'fortuna-lottery-6x30-', ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789', MAX_LOCAL = 6, MAX_ONLINE = 8;
+const KEY = 'fortuna.v2', PKEY = 'fortuna.prefs', HKEY = 'fortuna2.host.', GKEY = 'fortuna2.guest.';  // v2 = 1..60 game
+const PEER_PREFIX = 'fortuna-lottery-6x60-', ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789', MAX_LOCAL = 6, MAX_ONLINE = 8;
 const COL = ['#ffd23f', '#ff9f1c', '#ff5a5f', '#ff86bd', '#55c6ff'], COL2 = ['#d99a00', '#c76a00', '#bf2a33', '#cf4d8c', '#1a86c7'];
 const NUMS = Array.from({length: N}, (_, i) => i + 1);
 const ICON_X = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -461,10 +486,10 @@ const ICON_BAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
 const T = {
   pt: {
     jackpot: 'Prêmio principal', round: n => `Rodada ${n}`,
-    sub: 'Cada jogador marca 6 números de 1 a 30. O globo sorteia 6 bolas.',
+    sub: 'Cada jogador marca 6 números de 1 a 60. O globo sorteia 6 bolas.',
     subDone: 'Sorteio feito. Confira os bilhetes e siga para a próxima rodada.',
     addPlayer: 'Adicionar jogador', name: 'Nome do jogador', player: n => `Jogador ${n}`, remove: 'Remover jogador',
-    qp: 'Surpresinha', clear: 'Limpar', pickHint: 'Escolha 6 números de 1 a 30',
+    qp: 'Surpresinha', clear: 'Limpar', pickHint: 'Escolha 6 números de 1 a 60',
     draw: 'Sortear', qpAll: 'Surpresinha para todos', next: 'Próxima rodada', copy: 'Copiar resultado', copied: 'Copiado!',
     verify: 'Conferir sorteio', hide: 'Fechar conferência',
     ready: 'Tudo pronto. Toque em Sortear.', missing: s => `Falta completar 6 números: ${s}.`, drawing: 'Sorteando…',
@@ -482,8 +507,8 @@ const T = {
       commit: 'A impressão digital de cada rodada confere com a semente revelada',
       sealed: 'Cada sorteio foi lacrado antes de os bilhetes serem travados',
       reproduce: 'As bolas saem iguais quando recalculadas a partir da semente',
-      unique: 'Sempre 6 bolas diferentes, todas entre 1 e 30',
-      tickets: 'Todo bilhete tem 6 números diferentes entre 1 e 30',
+      unique: 'Sempre 6 bolas diferentes, todas entre 1 e 60',
+      tickets: 'Todo bilhete tem 6 números diferentes entre 1 e 60',
       hits: 'Os acertos recontados por outro método batem',
       prizes: 'Todos os prêmios seguem a tabela',
       jackpot: 'O prêmio principal acumulou ou foi dividido corretamente',
@@ -498,7 +523,7 @@ const T = {
     noPlay: 'Nenhuma rodada ainda. O placar aparece depois do primeiro sorteio.', noWin: 'Ainda sem prêmios. Continue jogando!',
     paid: a => `Prêmios pagos nesta partida: ${a}`, newGame: 'Nova partida', confirmNew: 'Toque de novo para zerar tudo',
     rules: 'Como jogar', r1h: 'Marque', r2h: 'Sorteie', r3h: 'Confira',
-    r1: 'Cada jogador marca 6 números diferentes de 1 a 30, ou toca em Surpresinha para escolher ao acaso.',
+    r1: 'Cada jogador marca 6 números diferentes de 1 a 60, ou toca em Surpresinha: ela escolhe entre os números que mais saíram na Mega-Sena.',
     r2: a => `O globo sorteia 6 bolas, todas diferentes. Cada bilhete custa ${a} por rodada.`,
     r3: a => `Acerte 2 ou mais para ganhar. Quem acertar os 6 leva o prêmio principal, dividido igualmente se houver mais de um ganhador. Sem ganhador, ele acumula mais ${a}.`,
     prizes: 'Prêmios e chances por bilhete', colHits: 'Acertos', colPrize: 'Prêmio', colEur: 'Em euros', colOdds: 'Chance',
@@ -517,14 +542,16 @@ const T = {
     net_kicked: 'O anfitrião tirou você da sala.', net_full: 'A sala está cheia (8 jogadores).', net_nolib: 'Jogo online indisponível: sem conexão com a internet.',
     you: 'você', hostTag: 'anfitrião', offline: 'offline', kick: 'Tirar da sala',
     waitHost: 'Tudo certo! Aguardando o anfitrião sortear.', locking: 'Travando os bilhetes…', noReply: s => `Sem resposta de ${s}.`, skip: 'Sortear sem eles',
-    nextWait: 'Aguardando o anfitrião começar a próxima rodada.', joining: 'Entrando na sala…'
+    nextWait: 'Aguardando o anfitrião começar a próxima rodada.', joining: 'Entrando na sala…',
+    hotTitle: 'Os números que mais saíram na Mega-Sena', hotSrc: 'Resultados oficiais na Caixa', times: c => `${c} vezes`,
+    hotNote: (n, last, date, avg) => `Contagem dos concursos 1 a ${last} da Mega-Sena, até ${date}. A Surpresinha escolhe entre estes ${n} (os 20 mais sorteados, contando empates), com mais peso para os que saíram mais. Num sorteio justo cada número tem a mesma chance toda vez: a lista mostra o passado e não aumenta a chance de ganhar. A linha fina marca a média, ${avg} vezes.`
   },
   en: {
     jackpot: 'Jackpot', round: n => `Round ${n}`,
-    sub: 'Each player marks 6 numbers from 1 to 30. The globe draws 6 balls.',
+    sub: 'Each player marks 6 numbers from 1 to 60. The globe draws 6 balls.',
     subDone: 'Draw complete. Check the tickets, then start the next round.',
     addPlayer: 'Add player', name: 'Player name', player: n => `Player ${n}`, remove: 'Remove player',
-    qp: 'Quick pick', clear: 'Clear', pickHint: 'Pick 6 numbers from 1 to 30',
+    qp: 'Quick pick', clear: 'Clear', pickHint: 'Pick 6 numbers from 1 to 60',
     draw: 'Draw', qpAll: 'Quick pick for everyone', next: 'Next round', copy: 'Copy result', copied: 'Copied!',
     verify: 'Check the draw', hide: 'Close check',
     ready: 'All set. Press Draw.', missing: s => `Still needs 6 numbers: ${s}.`, drawing: 'Drawing…',
@@ -542,8 +569,8 @@ const T = {
       commit: 'Every round’s fingerprint matches its revealed seed',
       sealed: 'Every draw was sealed before the tickets were locked',
       reproduce: 'Recomputing from the seed gives the same balls',
-      unique: 'Always 6 different balls, all from 1 to 30',
-      tickets: 'Every ticket has 6 different numbers from 1 to 30',
+      unique: 'Always 6 different balls, all from 1 to 60',
+      tickets: 'Every ticket has 6 different numbers from 1 to 60',
       hits: 'Hits recounted by a second method agree',
       prizes: 'Every prize follows the prize table',
       jackpot: 'The jackpot rolled over or was split correctly',
@@ -558,7 +585,7 @@ const T = {
     noPlay: 'No rounds yet. The scoreboard fills in after the first draw.', noWin: 'No prizes yet. Keep playing!',
     paid: a => `Prizes paid this game: ${a}`, newGame: 'New game', confirmNew: 'Tap again to reset everything',
     rules: 'How to play', r1h: 'Pick', r2h: 'Draw', r3h: 'Match',
-    r1: 'Each player marks 6 different numbers from 1 to 30, or taps Quick pick to choose at random.',
+    r1: 'Each player marks 6 different numbers from 1 to 60, or taps Quick pick, which chooses among the numbers drawn most in the Mega-Sena.',
     r2: a => `The globe draws 6 balls, all different. Each ticket costs ${a} per round.`,
     r3: a => `Match 2 or more to win. Matching all 6 wins the jackpot, split equally if more than one ticket does. With no winner it grows by ${a}.`,
     prizes: 'Prizes and odds per ticket', colHits: 'Hits', colPrize: 'Prize', colEur: 'In euros', colOdds: 'Odds',
@@ -577,7 +604,9 @@ const T = {
     net_kicked: 'The host removed you from the room.', net_full: 'The room is full (8 players).', net_nolib: 'Online play unavailable: no internet connection.',
     you: 'you', hostTag: 'host', offline: 'offline', kick: 'Remove from room',
     waitHost: 'All set! Waiting for the host to draw.', locking: 'Locking tickets…', noReply: s => `No reply from ${s}.`, skip: 'Draw without them',
-    nextWait: 'Waiting for the host to start the next round.', joining: 'Joining the room…'
+    nextWait: 'Waiting for the host to start the next round.', joining: 'Joining the room…',
+    hotTitle: 'The numbers drawn most in the Mega-Sena', hotSrc: 'Official results at Caixa', times: c => `${c} times`,
+    hotNote: (n, last, date, avg) => `Counts from Mega-Sena draws 1 to ${last}, up to ${date}. Quick pick chooses among these ${n} (the top 20, counting ties), weighted toward the ones drawn most. In a fair draw every number has the same chance every time: this list shows the past and does not raise the odds of winning. The thin line marks the average, ${avg} times.`
   }
 };
 
@@ -609,7 +638,7 @@ const editable = p => isMine(p) && state.phase === 'pick' && !busy;
 const roomUrl = c => location.origin + location.pathname + '?sala=' + c;
 const fmtCode = c => c.toUpperCase().replace(/^(...)(...)$/, '$1-$2');
 const waUrl = u => 'https://wa.me/?text=' + encodeURIComponent(t('invite') + ' ' + u);
-const ballHtml = (n, cls) => { const g = Math.floor((n - 1) / 6); return `<div class="ball${cls || ''}" style="--c:${COL[g]};--c2:${COL2[g]}"><span>${pad(n)}</span></div>`; };
+const ballHtml = (n, cls) => { const g = Math.floor((n - 1) / 12); return `<div class="ball${cls || ''}" style="--c:${COL[g]};--c2:${COL2[g]}"><span>${pad(n)}</span></div>`; };
 function setHTML(el, h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } }
 
 // ---------- validation of anything stored or received ----------
@@ -622,7 +651,7 @@ const okRecord = r => !!r && isInt(r.round, 1, 1e7) && okHex(r.seed) && okHex(r.
   Array.isArray(r.tickets) && r.tickets.length <= 12 && r.tickets.every(x => okPlayer(x) && (x.nonce == null || okHex(x.nonce))) &&
   Array.isArray(r.hits) && r.hits.length === r.tickets.length && r.hits.every(h => isInt(h, 0, K)) &&
   Array.isArray(r.prizes) && r.prizes.length === r.tickets.length && r.prizes.every(x => isInt(x, 0, 1e15)) && isInt(r.jackpotBefore, 0, 1e15) && isInt(r.jackpotAfter, 0, 1e15);
-const okBase = s => !!s && s.v === 1 && Array.isArray(s.players) && s.players.length <= 12 && s.players.every(okPlayer) && Array.isArray(s.history) && s.history.length <= 5000 && s.history.every(okRecord) &&
+const okBase = s => !!s && s.v === 2 && Array.isArray(s.players) && s.players.length <= 12 && s.players.every(okPlayer) && Array.isArray(s.history) && s.history.length <= 5000 && s.history.every(okRecord) &&
   isInt(s.round, 1, 1e7) && isInt(s.jackpot, 0, 1e15) && ['pick', 'locking', 'done'].includes(s.phase) && (s.phase !== 'done' || s.history.length > 0);
 const okState = s => okBase(s) && s.players.length > 0 && okHex(s.seed);
 const okView = s => okBase(s) && okHex(s.commit, 64) && okId(s.hostId) && okHex(s.gid) && (s.lockIds == null || (Array.isArray(s.lockIds) && s.lockIds.every(okId)));
@@ -631,18 +660,18 @@ const okView = s => okBase(s) && okHex(s.commit, 64) && okId(s.hostId) && okHex(
 function seal(s) { s.seed = randHex(16); s.commit = sha256(s.seed); s.commitAt = Date.now(); }
 function newPlayer(s) { const n = s.nextN++; return {id: 'p' + n + '-' + randHex(3), n, name: '', pick: quickPick()}; }
 function freshLocal(keep) {
-  const s = {v: 1, gid: randHex(6), jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: []};
+  const s = {v: 2, gid: randHex(6), jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: []};
   if (keep && keep.length) { s.players = keep.map(p => ({id: p.id, n: p.n, name: p.name, pick: quickPick()})); s.nextN = Math.max(...keep.map(p => p.n)) + 1; }
   else s.players = [newPlayer(s), newPlayer(s)];
   seal(s); return s;
 }
 function freshOnline(name, keep, hostId) {
-  const s = {v: 1, gid: randHex(6), jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: [], lockIds: []};
+  const s = {v: 2, gid: randHex(6), jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: [], lockIds: []};
   if (keep && keep.length) { s.players = keep.map(p => ({id: p.id, n: p.n, name: p.name, pick: validPick(p.pick) ? p.pick.slice() : quickPick(), online: !!p.online})); s.nextN = Math.max(...keep.map(p => p.n)) + 1; s.hostId = hostId; }
   else { const p = newPlayer(s); p.id = 'h' + randHex(6); p.name = name || ''; p.online = true; s.players.push(p); s.hostId = p.id; }
   seal(s); return s;
 }
-function emptyView() { return {v: 1, gid: '', jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: [], commit: '', hostId: '', lockIds: []}; }
+function emptyView() { return {v: 2, gid: '', jackpot: BASE, round: 1, nextN: 1, players: [], phase: 'pick', history: [], commit: '', hostId: '', lockIds: []}; }
 function persist() {
   try {
     if (isLocal()) localStorage.setItem(KEY, JSON.stringify(state));
@@ -666,16 +695,16 @@ function applyI18n() {
 function renderHeader() { $('jackBRL').textContent = brl(state.jackpot); $('jackEUR').textContent = '≈ ' + eur(state.jackpot); }
 
 function buildGlobe() {
-  const R = 118, r = 16, cx = 150, cy = 145, pts = [];
+  const R = 118, r = 12, cx = 150, cy = 145, pts = [];
   for (let y = cy + R - r; pts.length < N; y -= r * 1.72) {
     const hw = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)) - r, step = 2 * r + 1, k = Math.floor(2 * hw / step) + 1;
     for (let i = 0; i < k && pts.length < N; i++) pts.push([cx - (k - 1) * step / 2 + i * step, y]);
   }
   const order = NUMS.slice().sort((a, b) => ((a * 7919) % 31) - ((b * 7919) % 31));
   $('gballs').innerHTML = order.map((n, i) => {
-    const [x, y] = pts[i], g = Math.floor((n - 1) / 6);
+    const [x, y] = pts[i], g = Math.floor((n - 1) / 12);
     const dx = ((n * 37) % 61) - 30, dy = -20 - ((n * 53) % 100), d = -((n * 13) % 60) / 100;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="gb" data-n="${n}" style="--x:${dx}px;--y:${dy}px;--d:${d}s"><circle r="${r}" fill="url(#b${g})"/><ellipse cx="-5" cy="-7" rx="5.5" ry="3.5" fill="#fff" opacity=".55"/><text y="4.6" text-anchor="middle">${n}</text></g></g>`;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="gb" data-n="${n}" style="--x:${dx}px;--y:${dy}px;--d:${d}s"><circle r="${r}" fill="url(#b${g})"/><ellipse cx="-4" cy="-5.2" rx="4" ry="2.6" fill="#fff" opacity=".55"/><text y="3.9" text-anchor="middle">${n}</text></g></g>`;
   }).join('');
 }
 function renderGlobe() {
@@ -820,6 +849,10 @@ function renderRules() {
   }).join('');
   setHTML($('prizeTable'), `<table class="stack"><thead><tr><th>${esc(t('colHits'))}</th><th>${esc(t('colPrize'))}</th><th>${esc(t('colEur'))}</th><th>${esc(t('colOdds'))}</th></tr></thead><tbody>${rows}</tbody></table>`);
   if (document.activeElement !== $('rate')) $('rate').value = prefs.rate;
+  const avg = MEGA.counts.reduce((s, x) => s + x, 0) / N, max = Math.max(...MEGA.counts), nf0 = new Intl.NumberFormat(loc());
+  const dt = new Intl.DateTimeFormat(loc(), {day: 'numeric', month: 'short', year: 'numeric'}).format(new Date(MEGA.date[0], MEGA.date[1] - 1, MEGA.date[2]));
+  $('hotNote').textContent = t('hotNote')(HOT.length, nf0.format(MEGA.last), dt, nf0.format(Math.round(avg)));
+  setHTML($('hotList'), HOT.map(n => { const c = MEGA.counts[n - 1]; return `<li><span class="mini">${ballHtml(n)}</span><span class="bar" aria-hidden="true"><i style="width:${(c / max * 100).toFixed(1)}%"></i><b style="left:${(avg / max * 100).toFixed(1)}%"></b></span><span>${esc(t('times')(nf0.format(c)))}</span></li>`; }).join(''));
 }
 
 function renderHistory() {
